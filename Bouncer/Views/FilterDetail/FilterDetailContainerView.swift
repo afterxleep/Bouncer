@@ -73,7 +73,8 @@ struct FilterDetailContainerView: View {
                              filterTerm: $filterTerm,
                              exactMatch: $exactMatch,
                              useRegex: $useRegex,
-                             isCaseSensitive: $isCaseSensitive)
+                             isCaseSensitive: $isCaseSensitive,
+                             onDelete: deleteFilter)
         }
     }
     
@@ -96,23 +97,18 @@ extension FilterDetailContainerView {
         self._isCaseSensitive = .init(initialValue: filter?.caseSensitive ?? false)
     }
     
-    /// Neutral, never tinted: the destination colour on the dismiss action made
-    /// "Cancel" read in the same green that means "allow".
     private var cancelButton: some View {
         Button("CANCEL", role: .cancel) {
             analytics.track(.ruleEditorCancelled)
             dismiss()
         }
-        .tint(Stage.secondary)
         .accessibilityIdentifier("rule.cancel")
     }
 
     /// `.disabled` belongs on the button, not on its label — on the label the
     /// control stayed tappable and a blank rule could be saved.
-    /// Filled, so the primary action outranks the escape hatch by shape rather
-    /// than by colour alone.
     private var saveButton: some View {
-        Button("SAVE") {
+        Button("SAVE", role: .confirm) {
             let outcome = RuleSaveValidator.makeRule(
                 id: filterId,
                 phrase: filterTerm,
@@ -132,16 +128,17 @@ extension FilterDetailContainerView {
                 store.dispatch(.filter(action: .error(.duplicateRule)))
             }
         }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .fontWeight(.semibold)
-        .tint(filterDestination.category.tint)
-        // Dimmed rather than stroked-and-greyed, which read as a broken button.
-        .opacity(filterTerm.isBlank ? 0.4 : 1)
         .disabled(filterTerm.isBlank)
         .accessibilityIdentifier("rule.save")
     }
     
+    private func deleteFilter() {
+        guard let filterId else { return }
+        analytics.track(.ruleDeleteTapped(.editor))
+        store.dispatch(.filter(action: .delete(uuid: filterId)))
+        dismiss()
+    }
+
     private func saveFilter() {
         let action: FilterAction = interactionType == .add ? .add(filter: filterToSave) : .update(filter: filterToSave)
         store.dispatch(.filter(action: action))

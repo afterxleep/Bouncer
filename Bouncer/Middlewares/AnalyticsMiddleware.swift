@@ -12,6 +12,9 @@ struct AnalyticsLaunchContext: Equatable {
     let launchNumber: Int
     let onboardingCompleted: Bool
     let appVersion: String
+    /// The plan remembered from the last launch, so the App Store confirming
+    /// it again isn't reported as a change.
+    var plan: Entitlement = .free
 }
 
 /// Reports what the store does — launches, rule changes, imports, failures —
@@ -25,8 +28,9 @@ func analyticsMiddleware(tracker: AnalyticsTracking,
                          now: @escaping () -> Date) -> Middleware<AppState, AppAction> {
     var launchReported = false
     var snapshotReported = false
+    var reportedPlan = launch.plan
 
-    func registerProfile(rules: RuleLibraryStats) {
+    func registerProfile(rules: RuleLibraryStats, plan: Entitlement) {
         let current = now()
         var profile: AnalyticsProperties = [
             "install_type": .string(launch.cohort.installType.rawValue),
@@ -34,6 +38,7 @@ func analyticsMiddleware(tracker: AnalyticsTracking,
             "launch_count": .int(launch.launchNumber),
             "days_since_first_seen": .int(launch.cohort.daysSinceFirstSeen(now: current)),
             "app_version": .string(launch.appVersion),
+            "plan": .string(plan.rawValue),
         ]
         profile.merge(rules.properties) { $1 }
         tracker.register(profile)
@@ -55,14 +60,14 @@ func analyticsMiddleware(tracker: AnalyticsTracking,
 
         case .settings(action: .appLaunched):
             guard state.settings.analyticsConsent.isGranted else { break }
-            registerProfile(rules: RuleLibraryStats(filters: state.filters.filters))
+            registerProfile(rules: RuleLibraryStats(filters: state.filters.filters), plan: state.purchases.entitlement)
             reportLaunchOnce()
 
         case .settings(action: .setAnalyticsConsent(let consent)):
             tracker.setCollectionEnabled(consent.isGranted)
             guard consent.isGranted else { break }
             let stats = RuleLibraryStats(filters: state.filters.filters)
-            registerProfile(rules: stats)
+            registerProfile(rules: stats, plan: state.purchases.entitlement)
             reportLaunchOnce()
             // The library finished loading while the sheet was up, so nothing
             // else will report it this session.
@@ -73,7 +78,7 @@ func analyticsMiddleware(tracker: AnalyticsTracking,
 
         case .filter(action: .fetchComplete(let filters)):
             let stats = RuleLibraryStats(filters: filters)
-            registerProfile(rules: stats)
+            registerProfile(rules: stats, plan: state.purchases.entitlement)
             if launchReported, !snapshotReported {
                 snapshotReported = true
                 tracker.track(.ruleLibrarySnapshot(stats))
@@ -97,6 +102,29 @@ func analyticsMiddleware(tracker: AnalyticsTracking,
             let known = Set(state.filters.filters)
             tracker.track(.importFileParsed(ruleCount: filters.count,
                                             newRuleCount: filters.filter { !known.contains($0) }.count))
+
+        case .purchases(action: .showPaywall(let trigger)):
+            guard state.purchases.paywall != nil else { break }
+            tracker.track(.paywallShown(trigger: trigger, ruleCount: state.filters.filters.count))
+
+        case .purchases(action: .entitlementChanged), .purchases(action: .restoreFinished(.success)):
+            let plan = state.purchases.entitlement
+            if plan != reportedPlan {
+                registerProfile(rules: RuleLibraryStats(filters: state.filters.filters), plan: plan)
+                tracker.track(.planChanged(from: reportedPlan, to: plan))
+                reportedPlan = plan
+            }
+            if case .purchases(action: .restoreFinished) = action {
+                tracker.track(.restoreFinished(state.purchases.restore))
+            }
+
+        case .purchases(action: .restore):
+            tracker.track(.restoreRequested)
+
+        case .purchases(action: .restoreFinished(.failure)):
+            // Backing out of the App Store sign-in isn't an outcome.
+            guard state.purchases.restore == .failed else { break }
+            tracker.track(.restoreFinished(.failed))
 
         case .filter(action: .fetchError), .filter(action: .addError), .filter(action: .addManyError),
              .filter(action: .updateError), .filter(action: .deleteError), .filter(action: .error):

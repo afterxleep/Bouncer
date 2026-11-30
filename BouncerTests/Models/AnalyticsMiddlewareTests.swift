@@ -219,6 +219,60 @@ final class AnalyticsMiddlewareTests: XCTestCase {
         XCTAssertEqual(spy.events.first?.properties["imported_count"], 2)
     }
 
+    // MARK: - Plan
+
+    func testShowingThePaywallReportsWhatPromptedIt() {
+        let store = makeStore(filters: [rule("a"), rule("b")])
+
+        store.dispatch(.purchases(action: .showPaywall(.meter)))
+
+        XCTAssertEqual(spy.events, [.paywallShown(trigger: .meter, ruleCount: 2)])
+    }
+
+    func testSubscribingReportsThePlanChangeAndUpdatesTheProfile() {
+        let store = makeStore()
+
+        store.dispatch(.purchases(action: .entitlementChanged(.subscriber)))
+
+        XCTAssertEqual(spy.events, [.planChanged(from: .free, to: .subscriber)])
+        XCTAssertEqual(spy.registered.last?["plan"], "subscriber")
+    }
+
+    func testTheStoreConfirmingTheSamePlanReportsNoChange() {
+        let store = makeStore()
+
+        store.dispatch(.purchases(action: .entitlementChanged(.free)))
+        store.dispatch(.purchases(action: .entitlementChanged(.subscriber)))
+        store.dispatch(.purchases(action: .entitlementChanged(.subscriber)))
+
+        XCTAssertEqual(spy.events(named: "plan_changed").count, 1)
+    }
+
+    func testLaunchProfileIncludesThePlan() {
+        let store = makeStore()
+        store.dispatch(.settings(action: .appLaunched))
+        let registered = spy.registered.reduce(into: AnalyticsProperties()) { $0.merge($1) { $1 } }
+        XCTAssertEqual(registered["plan"], "free")
+    }
+
+    func testRestoringReportsTheRequestAndItsOutcome() {
+        let store = makeStore()
+
+        store.dispatch(.purchases(action: .restore))
+        store.dispatch(.purchases(action: .restoreFinished(.failure(.storeUnavailable))))
+
+        XCTAssertEqual(spy.events, [.restoreRequested, .restoreFinished(.failed)])
+    }
+
+    func testBackingOutOfARestoreReportsNoOutcome() {
+        let store = makeStore()
+
+        store.dispatch(.purchases(action: .restore))
+        store.dispatch(.purchases(action: .restoreFinished(.failure(.cancelled))))
+
+        XCTAssertEqual(spy.events, [.restoreRequested])
+    }
+
     // MARK: - Errors
 
     func testErrorsAreReportedByKindWithoutTheirMessage() {

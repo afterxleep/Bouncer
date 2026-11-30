@@ -160,22 +160,15 @@ struct OnboardingView: View {
         }
     }
 
-    private static let ctaHeight: CGFloat = 52
-
     private func primaryButton(_ titleKey: LocalizedStringKey,
                                action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(titleKey)
-                .font(.body.weight(.semibold))
-                // The tint lightens for dark mode, so the legible pairing
-                // flips with it.
-                .foregroundStyle(Stage.onTint)
+                .fontWeight(.semibold)
                 .frame(maxWidth: .infinity)
-                .frame(height: Self.ctaHeight)
-                .background(Capsule().fill(Brand.tint))
-                .shadow(color: .black.opacity(0.3), radius: 12, y: 6)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderedProminent)
+        .modifier(CallToAction())
         .accessibilityIdentifier("onboarding.cta.primary")
     }
 
@@ -183,14 +176,11 @@ struct OnboardingView: View {
                                  action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(titleKey)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(Stage.label)
+                .fontWeight(.semibold)
                 .frame(maxWidth: .infinity)
-                .frame(height: Self.ctaHeight)
-                .background(Capsule().fill(OnboardingStyle.surfaceFill))
-                .overlay(Capsule().strokeBorder(Stage.cardStroke, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.bordered)
+        .modifier(CallToAction())
         .accessibilityIdentifier("onboarding.cta.secondary")
     }
 

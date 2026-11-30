@@ -42,7 +42,6 @@
 "EMPTY_LIST_OTHER_MESSAGE" = "Utiliza diferentes categorías para archivar tus mensajes SMS, pero aún recibir notificaciones.";
 "TAP_SPACE" = "Toca '";
 "TO_ADD_A_FILTER_SPACE" = "' para agregar una regla.";
-"HELP" = "Ayuda";
 "NEW_FILTER" = "Nueva Regla";
 "UPDATE_FILTER" = "Editar Regla";
 "USE_REGULAR_EXPRESSIONS" = "Filtrar como Expresión Regular";
@@ -107,7 +106,6 @@
 "SCOPE_CATEGORIES" = "Categorías";
 "SCOPE_PICKER_LABEL" = "Lista de reglas";
 "SEARCH_RULES" = "Buscar reglas";
-"RULE_COUNT %lld" = "^[%lld regla](inflect: true)";
 "ADD_RULE" = "Añadir regla";
 "DELETE" = "Eliminar";
 "MORE_ACTIONS" = "Más";
@@ -155,8 +153,6 @@
 "ONBOARDING_MOCK_UNKNOWN_FOOTER" = "Ordena los mensajes de quienes no están en tus contactos.";
 "ONBOARDING_MOCK_FILTERING_FOOTER" = "Elige una app para filtrar tus mensajes.";
 "FILTER_PREVIEW_PLACEHOLDER" = "Tu nueva regla";
-"NO_RESULTS %@" = "Sin resultados para «%@»";
-"NO_RESULTS_DETAIL" = "Revisa la ortografía o prueba otra palabra.";
 "IMPORT_CONFIRM_EMPTY" = "Añadir";
 "HEADER_NO_RULES" = "Aún no hay reglas";
 "HEADER_RULE_SUMMARY %lld" = "^[%lld regla](inflect: true) vigilando tu bandeja";
@@ -187,8 +183,7 @@
 "LANE_IDLE_MANY %lld" = "^[%lld regla](inflect: true) aquí no han coincidido con nada.";
 
 /* Help */
-"HELP_TITLE" = "Ayuda";
-"HELP_INTRO" = "Bouncer solo filtra mensajes cuando le has indicado a iOS que lo use. Si no se filtra nada, casi siempre es por la configuración de abajo.";
+"HELP_INTRO" = "Bouncer solo filtra mensajes cuando le has indicado a iOS que lo use. Si no se filtra nada, casi siempre es por estos pasos.";
 "HELP_SETUP_SECTION" = "Activar el filtrado";
 "HELP_SETUP_FOOTER" = "iOS no permite que una app active su propio filtro de mensajes, así que hay que hacerlo una vez en Ajustes.";
 "HELP_OPEN_SETTINGS" = "Llévame a Ajustes";
@@ -214,7 +209,47 @@
 "PRIVACY_USAGE_BODY" = "Comparte un uso anónimo — qué funciones usas, cuántas reglas tienes y las reglas que creas — para saber qué construir a continuación. Nunca tus mensajes.";
 "PRIVACY_ACCEPT" = "Compartir uso anónimo";
 "PRIVACY_DECLINE" = "No compartir";
-"PRIVACY_CHANGE_ANYTIME" = "Puedes cambiarlo cuando quieras en Ayuda.";
+"PRIVACY_CHANGE_ANYTIME" = "Puedes cambiarlo cuando quieras en Ajustes.";
 "HELP_PRIVACY_SECTION" = "Privacidad";
 "HELP_ANALYTICS_TOGGLE" = "Compartir uso anónimo";
 "HELP_ANALYTICS_FOOTER" = "Cuenta qué funciones usas y cuántas reglas tienes, y envía las reglas que creas. Sin rastreo en otras apps y nunca tus mensajes.";
+
+/* Rule editor: delete */
+"DELETE_RULE" = "Eliminar regla";
+"DELETE_RULE_CONFIRM" = "¿Eliminar esta regla?";
+
+/* Settings */
+"SETTINGS" = "Ajustes";
+
+/* Plan */
+"PLAN_SECTION" = "Plan";
+"PLAN_CURRENT" = "Plan actual";
+"PLAN_NAME_FREE" = "Gratis";
+"PLAN_NAME_UNLIMITED" = "Bouncer Ilimitado";
+"PLAN_UPGRADE" = "Obtener Bouncer Ilimitado";
+"PLAN_MANAGE" = "Gestionar suscripción";
+"PLAN_RESTORE" = "Restaurar compras";
+"PLAN_USAGE %lld %lld" = "%1$lld de %2$lld reglas gratuitas en uso";
+"PLAN_USAGE_OVER %lld %lld" = "%1$lld reglas. El plan gratuito incluye %2$lld.";
+"PLAN_METER_FOOTER %lld" = "El plan gratuito incluye %lld reglas. Bouncer Ilimitado elimina el límite.";
+"PLAN_FREE_FOOTER %lld" = "El plan gratuito incluye %lld reglas. Las reglas que ya tienes siempre siguen funcionando.";
+"PLAN_SUBSCRIBER_FOOTER" = "Tienes reglas ilimitadas. Gracias por suscribirte.";
+"PLAN_LIFETIME_FOOTER" = "Las reglas ilimitadas están incluidas en tu compra original de Bouncer, para siempre. Gracias.";
+"RESTORE_RESTORED" = "Tu compra se ha restaurado. Tienes reglas ilimitadas.";
+"RESTORE_NOTHING" = "No se encontró ninguna compra para esta cuenta de Apple.";
+"RESTORE_FAILED" = "Bouncer no pudo conectar con el App Store. Revisa tu conexión e inténtalo de nuevo.";
+
+/* Paywall */
+"PAYWALL_REASON_RULE_LIMIT %lld" = "Has usado las %lld reglas del plan gratuito. Suscríbete para añadir todas las que necesites.";
+"PAYWALL_REASON_IMPORT_LIMIT %lld" = "Esta lista supera las %lld reglas del plan gratuito. Suscríbete para importarla completa.";
+"PAYWALL_REASON_DEFAULT %lld" = "El plan gratuito incluye %lld reglas. Suscríbete para añadir todas las que necesites.";
+"PAYWALL_BENEFIT_RULES_TITLE" = "Reglas ilimitadas";
+"PAYWALL_BENEFIT_RULES_BODY" = "Bloquea, permite y ordena todas las palabras y remitentes que quieras.";
+"PAYWALL_BENEFIT_IMPORT_TITLE" = "Listas de bloqueo completas";
+"PAYWALL_BENEFIT_IMPORT_BODY" = "Importa una lista con cientos de reglas de una sola vez.";
+"PAYWALL_BENEFIT_PRIVATE_TITLE" = "Igual de privado";
+"PAYWALL_BENEFIT_PRIVATE_BODY" = "El filtrado sigue en tu iPhone. Suscribirte no cambia eso.";
+
+/* Import limit */
+"IMPORT_LIMIT_NOTICE %lld" = "El plan gratuito tiene espacio para ^[%lld regla](inflect: true) más. Selecciona menos u obtén reglas ilimitadas.";
+"IMPORT_LIMIT_FULL" = "El plan gratuito está lleno. Obtén reglas ilimitadas para importar esta lista.";

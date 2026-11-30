@@ -42,7 +42,6 @@
 "EMPTY_LIST_OTHER_MESSAGE" = "Use category rules to classify SMS messages out of your inbox, but still get notifications.";
 "TAP_SPACE" = "Tap '";
 "TO_ADD_A_FILTER_SPACE" = "' to add a rule.";
-"HELP" = "Help";
 "NEW_FILTER" = "New Rule";
 "UPDATE_FILTER" = "Update Rule";
 "USE_REGULAR_EXPRESSIONS" = "Regular expression";
@@ -107,7 +106,6 @@
 "SCOPE_CATEGORIES" = "Categories";
 "SCOPE_PICKER_LABEL" = "Rule list";
 "SEARCH_RULES" = "Search rules";
-"RULE_COUNT %lld" = "^[%lld rule](inflect: true)";
 "ADD_RULE" = "Add Rule";
 "DELETE" = "Delete";
 "MORE_ACTIONS" = "More";
@@ -155,8 +153,6 @@
 "ONBOARDING_MOCK_UNKNOWN_FOOTER" = "Sort messages from people who aren't in your contacts.";
 "ONBOARDING_MOCK_FILTERING_FOOTER" = "Choose an app to filter your messages.";
 "FILTER_PREVIEW_PLACEHOLDER" = "Your new rule";
-"NO_RESULTS %@" = "No results for “%@”";
-"NO_RESULTS_DETAIL" = "Check the spelling or try a different word.";
 "IMPORT_CONFIRM_EMPTY" = "Add";
 "HEADER_NO_RULES" = "No rules yet";
 "HEADER_RULE_SUMMARY %lld" = "^[%lld rule](inflect: true) watching your inbox";
@@ -187,8 +183,7 @@
 "LANE_IDLE_MANY %lld" = "^[%lld rule](inflect: true) here haven’t matched anything.";
 
 /* Help */
-"HELP_TITLE" = "Help";
-"HELP_INTRO" = "Bouncer only filters messages once iOS has been told to use it. If nothing is being filtered, the setup below is almost always why.";
+"HELP_INTRO" = "Bouncer only filters messages once iOS has been told to use it. If nothing is being filtered, these steps are almost always why.";
 "HELP_SETUP_SECTION" = "Turn on filtering";
 "HELP_SETUP_FOOTER" = "iOS doesn’t let an app switch on its own message filter, so this has to be done once in Settings.";
 "HELP_OPEN_SETTINGS" = "Take me to Settings";
@@ -214,7 +209,47 @@
 "PRIVACY_USAGE_BODY" = "Share anonymous usage — which features you use, how many rules you have, and the rules you create — so we know what to build next. Never your messages.";
 "PRIVACY_ACCEPT" = "Share anonymous usage";
 "PRIVACY_DECLINE" = "Don’t share";
-"PRIVACY_CHANGE_ANYTIME" = "You can change this any time in Help.";
+"PRIVACY_CHANGE_ANYTIME" = "You can change this any time in Settings.";
 "HELP_PRIVACY_SECTION" = "Privacy";
 "HELP_ANALYTICS_TOGGLE" = "Share anonymous usage";
 "HELP_ANALYTICS_FOOTER" = "Counts which features you use and how many rules you have, and sends the rules you create. No tracking across other apps, and never your messages.";
+
+/* Rule editor: delete */
+"DELETE_RULE" = "Delete Rule";
+"DELETE_RULE_CONFIRM" = "Delete this rule?";
+
+/* Settings */
+"SETTINGS" = "Settings";
+
+/* Plan */
+"PLAN_SECTION" = "Plan";
+"PLAN_CURRENT" = "Current Plan";
+"PLAN_NAME_FREE" = "Free";
+"PLAN_NAME_UNLIMITED" = "Bouncer Unlimited";
+"PLAN_UPGRADE" = "Get Bouncer Unlimited";
+"PLAN_MANAGE" = "Manage Subscription";
+"PLAN_RESTORE" = "Restore Purchases";
+"PLAN_USAGE %lld %lld" = "%1$lld of %2$lld free rules used";
+"PLAN_USAGE_OVER %lld %lld" = "%1$lld rules. The free plan holds %2$lld.";
+"PLAN_METER_FOOTER %lld" = "The free plan holds %lld rules. Bouncer Unlimited removes the limit.";
+"PLAN_FREE_FOOTER %lld" = "The free plan holds %lld rules. Rules you already have always keep working.";
+"PLAN_SUBSCRIBER_FOOTER" = "You have unlimited rules. Thank you for subscribing.";
+"PLAN_LIFETIME_FOOTER" = "Unlimited rules are included with your original purchase of Bouncer, forever. Thank you.";
+"RESTORE_RESTORED" = "Your purchase was restored. You have unlimited rules.";
+"RESTORE_NOTHING" = "No purchase was found for this Apple Account.";
+"RESTORE_FAILED" = "Bouncer couldn’t reach the App Store. Check your connection and try again.";
+
+/* Paywall */
+"PAYWALL_REASON_RULE_LIMIT %lld" = "You’ve used all %lld rules on the free plan. Subscribe to add as many as you need.";
+"PAYWALL_REASON_IMPORT_LIMIT %lld" = "This list is bigger than the %lld rules on the free plan. Subscribe to import all of it.";
+"PAYWALL_REASON_DEFAULT %lld" = "The free plan holds %lld rules. Subscribe to add as many as you need.";
+"PAYWALL_BENEFIT_RULES_TITLE" = "Unlimited rules";
+"PAYWALL_BENEFIT_RULES_BODY" = "Block, allow and sort as many words and senders as you like.";
+"PAYWALL_BENEFIT_IMPORT_TITLE" = "Whole block lists";
+"PAYWALL_BENEFIT_IMPORT_BODY" = "Import a list of hundreds of rules in one go.";
+"PAYWALL_BENEFIT_PRIVATE_TITLE" = "Still private";
+"PAYWALL_BENEFIT_PRIVATE_BODY" = "Filtering stays on your iPhone. Subscribing doesn’t change that.";
+
+/* Import limit */
+"IMPORT_LIMIT_NOTICE %lld" = "The free plan has room for ^[%lld more rule](inflect: true). Select fewer, or get unlimited rules.";
+"IMPORT_LIMIT_FULL" = "The free plan is full. Get unlimited rules to import this list.";

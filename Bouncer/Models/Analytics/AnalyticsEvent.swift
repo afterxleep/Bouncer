@@ -59,6 +59,7 @@ enum RuleEditorMode: String {
 enum RuleDeleteMethod: String {
     case swipe
     case contextMenu = "context_menu"
+    case editor
 }
 
 enum RuleOption: String {
@@ -151,6 +152,19 @@ extension FilterError {
     }
 }
 
+extension RestoreStatus {
+
+    var analyticsOutcome: String {
+        switch self {
+        case .idle: return "idle"
+        case .inProgress: return "in_progress"
+        case .restored: return "restored"
+        case .nothingToRestore: return "nothing_to_restore"
+        case .failed: return "failed"
+        }
+    }
+}
+
 // MARK: - Events
 
 /// Every event the app can send. Names and property keys live here and nowhere
@@ -184,10 +198,8 @@ enum AnalyticsEvent: Equatable {
     // Rule editor
     case ruleEditorOpened(RuleEditorMode)
     case ruleEditorCancelled
-    case ruleCategoryPickerOpened
     case ruleDestinationSelected(destination: String)
     case ruleOptionToggled(RuleOption, enabled: Bool)
-    case ruleAdvancedToggled(expanded: Bool)
     case regexHelpOpened
 
     // Rule changes
@@ -201,6 +213,12 @@ enum AnalyticsEvent: Equatable {
     case importSelectionChanged(ImportSelectionMode)
     case importCancelled
     case rulesImported(RuleLibraryStats)
+
+    // Plan
+    case paywallShown(trigger: PaywallTrigger, ruleCount: Int)
+    case planChanged(from: Entitlement, to: Entitlement)
+    case restoreRequested
+    case restoreFinished(RestoreStatus)
 
     // Problems
     case errorShown(kind: String)
@@ -227,10 +245,8 @@ enum AnalyticsEvent: Equatable {
         case .helpActionTapped: return "help_action_tapped"
         case .ruleEditorOpened: return "rule_editor_opened"
         case .ruleEditorCancelled: return "rule_editor_cancelled"
-        case .ruleCategoryPickerOpened: return "rule_category_picker_opened"
         case .ruleDestinationSelected: return "rule_destination_selected"
         case .ruleOptionToggled: return "rule_option_toggled"
-        case .ruleAdvancedToggled: return "rule_advanced_toggled"
         case .regexHelpOpened: return "regex_help_opened"
         case .ruleCreated: return "rule_created"
         case .ruleUpdated: return "rule_updated"
@@ -240,6 +256,10 @@ enum AnalyticsEvent: Equatable {
         case .importSelectionChanged: return "import_selection_changed"
         case .importCancelled: return "import_cancelled"
         case .rulesImported: return "rules_imported"
+        case .paywallShown: return "paywall_shown"
+        case .planChanged: return "plan_changed"
+        case .restoreRequested: return "restore_requested"
+        case .restoreFinished: return "restore_finished"
         case .errorShown: return "error_shown"
         }
     }
@@ -288,8 +308,6 @@ enum AnalyticsEvent: Equatable {
             return ["destination": .string(destination)]
         case .ruleOptionToggled(let option, let enabled):
             return ["option": .string(option.rawValue), "enabled": .bool(enabled)]
-        case .ruleAdvancedToggled(let expanded):
-            return ["expanded": .bool(expanded)]
         case .importFileParsed(let count, let newCount):
             return ["rule_count": .int(count), "new_rule_count": .int(newCount)]
         case .importSelectionChanged(let mode):
@@ -303,9 +321,15 @@ enum AnalyticsEvent: Equatable {
             ]
         case .errorShown(let kind):
             return ["kind": .string(kind)]
-        case .onboardingStarted, .onboardingSkipped, .ruleEditorCancelled, .ruleCategoryPickerOpened, .regexHelpOpened,
-             .importStarted, .importCancelled:
+        case .onboardingStarted, .onboardingSkipped, .ruleEditorCancelled, .regexHelpOpened,
+             .importStarted, .importCancelled, .restoreRequested:
             return [:]
+        case .paywallShown(let trigger, let ruleCount):
+            return ["trigger": .string(trigger.rawValue), "rule_count": .int(ruleCount)]
+        case .planChanged(let from, let to):
+            return ["from": .string(from.rawValue), "to": .string(to.rawValue)]
+        case .restoreFinished(let status):
+            return ["outcome": .string(status.analyticsOutcome)]
         }
     }
 }

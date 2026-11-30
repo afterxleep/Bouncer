@@ -12,6 +12,9 @@ struct ImportFilterListView: View {
     var filters: [Filter]
     let onAdd: ([Filter]) -> Void
     let onCancel: () -> Void
+    /// How many more rules this customer may add.
+    var allowance: RuleAllowance
+    var onUpgrade: () -> Void
 
     private let newFilters: [Filter]
     private let duplicateFilters: [Filter]
@@ -21,8 +24,12 @@ struct ImportFilterListView: View {
 
     init(existingFilters: [Filter],
          filters: [Filter],
+         allowance: RuleAllowance,
          onAdd: @escaping ([Filter]) -> Void,
-         onCancel: @escaping () -> Void) {
+         onCancel: @escaping () -> Void,
+         onUpgrade: @escaping () -> Void) {
+        self.allowance = allowance
+        self.onUpgrade = onUpgrade
         self.existingFilters = existingFilters
         self.filters = filters
         self.newFilters = filters.filter { !existingFilters.contains($0) }
@@ -34,11 +41,7 @@ struct ImportFilterListView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                BackgroundView()
-                list
-            }
-            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            list
                 .navigationTitle("IMPORT_TITLE")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -61,13 +64,11 @@ struct ImportFilterListView: View {
                                 Text("IMPORT_CONFIRM \(selectedFilters.count)")
                             }
                         }
-                        .fontWeight(.semibold)
-                        .disabled(selectedFilters.isEmpty)
+                        .disabled(selectedFilters.isEmpty || isOverLimit)
                         .accessibilityIdentifier("import.confirm")
                     }
                 }
         }
-        .tint(Brand.tint)
     }
 }
 
@@ -75,52 +76,61 @@ struct ImportFilterListView: View {
 
 private extension ImportFilterListView {
 
+    /// The selection is larger than the free plan has room for.
+    var isOverLimit: Bool {
+        !allowance.canAdd(selectedFilters.count)
+    }
+
+    @ViewBuilder func limitNotice(remaining: Int) -> some View {
+        Section {
+            VStack(alignment: .leading, spacing: Metrics.m) {
+                Label {
+                    Text(remaining == 0 ? "IMPORT_LIMIT_FULL" : "IMPORT_LIMIT_NOTICE \(remaining)")
+                        .font(.subheadline)
+                        .foregroundStyle(Stage.label)
+                } icon: {
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .foregroundStyle(Brand.junk)
+                }
+                Button("PLAN_UPGRADE", action: onUpgrade)
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
+                    .accessibilityIdentifier("import.upgrade")
+            }
+            .padding(.vertical, Metrics.xs)
+        }
+    }
+
     @ViewBuilder var list: some View {
         if filters.isEmpty {
-            VStack(spacing: Metrics.s) {
-                Text("EMPTY_IMPORT_FILE")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(Stage.label)
-                Text("EMPTY_IMPORT_FILE_DETAIL")
-                    .font(.subheadline)
-                    .foregroundStyle(Stage.secondary)
-            }
-            .multilineTextAlignment(.center)
-            .padding(Metrics.xl)
+            ContentUnavailableView("EMPTY_IMPORT_FILE",
+                                   systemImage: "doc",
+                                   description: Text("EMPTY_IMPORT_FILE_DETAIL"))
         } else {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: Metrics.xl) {
-                    if !newFilters.isEmpty {
-                        group("NEW_FILTERS", footer: "NEW_FILTERS_FOOTER", items: newFilters)
-                    }
-                    if !duplicateFilters.isEmpty {
-                        group("DUPLICATE_FILTERS", footer: "DUPLICATE_FILTERS_FOOTER", items: duplicateFilters)
-                    }
+            List {
+                if isOverLimit, let remaining = allowance.remaining {
+                    limitNotice(remaining: remaining)
                 }
-                .padding(.horizontal, Metrics.l)
-                .padding(.vertical, Metrics.m)
+                if !newFilters.isEmpty {
+                    group("NEW_FILTERS", footer: "NEW_FILTERS_FOOTER", items: newFilters)
+                }
+                if !duplicateFilters.isEmpty {
+                    group("DUPLICATE_FILTERS", footer: "DUPLICATE_FILTERS_FOOTER", items: duplicateFilters)
+                }
             }
-            .scrollIndicators(.hidden)
-            .animation(.smooth(duration: 0.2), value: selectedFilters)
+            .listStyle(.insetGrouped)
         }
     }
 
     func group(_ title: LocalizedStringKey,
                footer: LocalizedStringKey,
                items: [Filter]) -> some View {
-        VStack(alignment: .leading, spacing: Metrics.s) {
+        Section {
+            ForEach(items) { row($0) }
+        } header: {
             Text(title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Stage.secondary)
-                .padding(.leading, Metrics.xs)
-            VStack(spacing: Metrics.s) {
-                ForEach(items) { row($0) }
-            }
+        } footer: {
             Text(footer)
-                .font(.caption)
-                .foregroundStyle(Stage.tertiary)
-                .padding(.leading, Metrics.xs)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -134,11 +144,9 @@ private extension ImportFilterListView {
                     .font(.title3)
                     .foregroundStyle(isSelected ? Brand.tint : Stage.quaternary)
                     .contentTransition(.symbolEffect(.replace))
-                RuleCard(filter: filter, showsCategory: true, showsChevron: false)
-                    .opacity(isSelected ? 1 : 0.55)
+                RuleRow(filter: filter, showsCategory: true, showsChevron: false)
             }
         }
-        .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
     }
 
@@ -177,6 +185,8 @@ private extension ImportFilterListView {
             Filter(id: UUID(), phrase: "lottery", type: .sender, action: .junk),
             Filter(id: UUID(), phrase: "casino", action: .junk),
         ],
+        allowance: RuleAllowance(entitlement: .free, ruleCount: 5),
         onAdd: { _ in },
-        onCancel: {})
+        onCancel: {},
+        onUpgrade: {})
 }

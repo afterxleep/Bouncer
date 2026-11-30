@@ -39,6 +39,14 @@ struct AppSettingsDefaults: AppSettingsStore {
         }
         set { updateDefaults(for: AppSettingsKeys.analyticsConsent.rawValue, value: newValue.rawValue) }
     }
+
+    var entitlement: Entitlement {
+        get {
+            let raw: String? = value(for: AppSettingsKeys.entitlement.rawValue)
+            return raw.flatMap(Entitlement.init(rawValue:)) ?? .free
+        }
+        set { updateDefaults(for: AppSettingsKeys.entitlement.rawValue, value: newValue.rawValue) }
+    }
     
 }
 

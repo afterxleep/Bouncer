@@ -13,81 +13,69 @@ struct AnalyticsConsentView: View {
     let onChoice: (AnalyticsConsent) -> Void
 
     var body: some View {
-        ZStack {
-            BackgroundView()
-            VStack(spacing: 0) {
-                ScrollView {
-                    VStack(spacing: Metrics.xl) {
-                        hero
-                        VStack(spacing: 0) {
-                            point(symbol: "hand.raised.slash.fill", tint: Brand.safe,
-                                  title: "PRIVACY_NO_TRACKING_TITLE", body: "PRIVACY_NO_TRACKING_BODY")
-                            divider
-                            point(symbol: "iphone.gen3", tint: Brand.tint,
-                                  title: "PRIVACY_ON_DEVICE_TITLE", body: "PRIVACY_ON_DEVICE_BODY")
-                            divider
-                            point(symbol: "chart.bar.fill", tint: Brand.tint,
-                                  title: "PRIVACY_USAGE_TITLE", body: "PRIVACY_USAGE_BODY")
-                        }
-                        .stageCard()
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(spacing: Metrics.xl) {
+                    hero
+                    VStack(alignment: .leading, spacing: Metrics.xl) {
+                        point(symbol: "hand.raised.slash.fill", tint: Brand.safe,
+                              title: "PRIVACY_NO_TRACKING_TITLE", body: "PRIVACY_NO_TRACKING_BODY")
+                        point(symbol: "iphone.gen3", tint: Brand.tint,
+                              title: "PRIVACY_ON_DEVICE_TITLE", body: "PRIVACY_ON_DEVICE_BODY")
+                        point(symbol: "chart.bar.fill", tint: Brand.tint,
+                              title: "PRIVACY_USAGE_TITLE", body: "PRIVACY_USAGE_BODY")
                     }
-                    .padding(.horizontal, Metrics.l)
-                    .padding(.top, Metrics.xxl)
-                    .padding(.bottom, Metrics.l)
+                    .padding(.horizontal, Metrics.s)
                 }
-                .scrollIndicators(.hidden)
-                buttons
+                .padding(.horizontal, Metrics.xl)
+                .padding(.top, Metrics.xl)
+                .padding(.bottom, Metrics.l)
             }
+            .scrollBounceBehavior(.basedOnSize)
+            buttons
         }
+        .background(Color(.systemBackground))
         .tint(Brand.tint)
     }
 
     private var hero: some View {
         VStack(spacing: Metrics.m) {
             Image(systemName: "lock.shield.fill")
-                .font(.system(size: 34, weight: .semibold))
+                .font(.system(size: 56))
                 .foregroundStyle(Brand.tint)
-                .frame(width: 76, height: 76)
-                .background(Circle().fill(Brand.tint.opacity(0.16)))
                 .accessibilityHidden(true)
             Text("PRIVACY_TITLE")
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .font(.largeTitle.bold())
                 .foregroundStyle(Stage.label)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text("PRIVACY_SUBTITLE")
-                .font(.subheadline)
+                .font(.body)
                 .foregroundStyle(Stage.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var divider: some View {
-        Divider().padding(.leading, Metrics.l + 36 + Metrics.m)
-    }
-
     private func point(symbol: String, tint: Color,
                        title: LocalizedStringKey, body: LocalizedStringKey) -> some View {
-        HStack(alignment: .top, spacing: Metrics.m) {
+        HStack(alignment: .top, spacing: Metrics.l) {
             Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.title2)
                 .foregroundStyle(tint)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(tint.opacity(0.16)))
+                .frame(width: 36)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Stage.label)
                 Text(body)
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(Stage.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
-        .padding(Metrics.l)
         .accessibilityElement(children: .combine)
     }
 
@@ -95,32 +83,30 @@ struct AnalyticsConsentView: View {
         VStack(spacing: Metrics.m) {
             Button { onChoice(.granted) } label: {
                 Text("PRIVACY_ACCEPT")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Stage.onTint)
+                    .fontWeight(.semibold)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 52)
-                    .background(Capsule().fill(Brand.tint))
             }
+            .buttonStyle(.borderedProminent)
+            .modifier(CallToAction())
             .accessibilityIdentifier("privacy.accept")
 
+            // Equal weight to the answer above: declining must be as easy as
+            // agreeing.
             Button { onChoice(.denied) } label: {
                 Text("PRIVACY_DECLINE")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(Stage.label)
+                    .fontWeight(.semibold)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 52)
-                    .background(Capsule().fill(Stage.card))
-                    .overlay(Capsule().strokeBorder(Stage.cardStroke, lineWidth: 1))
             }
+            .buttonStyle(.bordered)
+            .modifier(CallToAction())
             .accessibilityIdentifier("privacy.decline")
 
             Text("PRIVACY_CHANGE_ANYTIME")
-                .font(.caption)
-                .foregroundStyle(Stage.tertiary)
+                .font(.footnote)
+                .foregroundStyle(Stage.secondary)
                 .multilineTextAlignment(.center)
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, Metrics.l)
+        .padding(.horizontal, Metrics.xl)
         .padding(.top, Metrics.m)
         .padding(.bottom, Metrics.l)
     }

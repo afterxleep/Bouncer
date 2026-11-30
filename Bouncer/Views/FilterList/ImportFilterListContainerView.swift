@@ -13,12 +13,17 @@ struct ImportFilterListContainerView: View {
         ImportFilterListView(
             existingFilters: store.state.filters.filters,
             filters: store.state.filters.importedFilters,
+            allowance: store.state.ruleAllowance,
             onAdd: { filters in
                 addFilters(filters: filters)
                 doneImporting()
             },
-            onCancel: doneImporting
+            onCancel: doneImporting,
+            onUpgrade: {
+                store.dispatch(.purchases(action: .showPaywall(.importLimit)))
+            }
         )
+        .presentsPaywall(for: .importLimit)
     }
 }
 

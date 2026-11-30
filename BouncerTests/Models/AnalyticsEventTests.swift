@@ -23,18 +23,38 @@ final class AnalyticsEventTests: XCTestCase {
             .ruleLaneChanged(lane: .junk, laneRuleCount: 1), .ruleSearchStarted(lane: .allow),
             .addRuleTapped(source: .toolbar, lane: .junk), .ruleOpened(rule("a", .junk)),
             .ruleDeleteTapped(.swipe), .helpOpened(source: .libraryMenu), .helpActionTapped(.walkthrough),
-            .ruleEditorOpened(.add), .ruleEditorCancelled, .ruleCategoryPickerOpened, .ruleDestinationSelected(destination: "junk"),
-            .ruleOptionToggled(.regex, enabled: true), .ruleAdvancedToggled(expanded: true), .regexHelpOpened,
+            .ruleEditorOpened(.add), .ruleEditorCancelled, .ruleDestinationSelected(destination: "junk"),
+            .ruleOptionToggled(.regex, enabled: true), .regexHelpOpened,
             .ruleCreated(rule("a", .junk), ruleCountAfter: 1), .ruleUpdated(rule("a", .junk)),
             .ruleDeleted(rule("a", .junk), ruleCountAfter: 0), .importStarted,
             .importFileParsed(ruleCount: 1, newRuleCount: 1), .importSelectionChanged(.all), .importCancelled,
             .rulesImported(RuleLibraryStats(filters: [])), .errorShown(kind: "disk_error"),
+            .paywallShown(trigger: .ruleLimit, ruleCount: 5), .planChanged(from: .free, to: .subscriber),
+            .restoreRequested, .restoreFinished(.restored),
         ]
         let names = events.map(\.name)
         XCTAssertEqual(Set(names).count, names.count, "two events share a name")
         for name in names {
             XCTAssertNotNil(name.range(of: "^[a-z]+(_[a-z]+)*$", options: .regularExpression), name)
         }
+    }
+
+    func testPaywallEventSaysWhatPromptedItAndHowFullTheLibraryWas() {
+        let props = AnalyticsEvent.paywallShown(trigger: .importLimit, ruleCount: 3).properties
+        XCTAssertEqual(props["trigger"], "import_limit")
+        XCTAssertEqual(props["rule_count"], 3)
+    }
+
+    func testPlanChangeEventCarriesBothPlans() {
+        let props = AnalyticsEvent.planChanged(from: .free, to: .subscriber).properties
+        XCTAssertEqual(props["from"], "free")
+        XCTAssertEqual(props["to"], "subscriber")
+    }
+
+    func testRestoreOutcomeEventNamesTheOutcome() {
+        XCTAssertEqual(AnalyticsEvent.restoreFinished(.restored).properties["outcome"], "restored")
+        XCTAssertEqual(AnalyticsEvent.restoreFinished(.nothingToRestore).properties["outcome"], "nothing_to_restore")
+        XCTAssertEqual(AnalyticsEvent.restoreFinished(.failed).properties["outcome"], "failed")
     }
 
     func testRuleShapeUsesTheMostSpecificDestination() {

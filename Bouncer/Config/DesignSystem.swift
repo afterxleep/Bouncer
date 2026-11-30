@@ -44,9 +44,6 @@ enum Metrics {
 
     /// Leading icon well in a rule row.
     static let rowIconSize: CGFloat = 34
-    /// One radius per role: cards, badges, and capsules for controls.
-    static let badgeRadius: CGFloat = 10
-    static let cardRadius: CGFloat = 18
 }
 
 // MARK: - Category

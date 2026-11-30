@@ -84,8 +84,11 @@ struct FilterListContainerView: View {
                        importFiltersFromURL: importFiltersFromURL,
                        openSettings: {},
                        showError: showError(error:),
+                       allowance: store.state.ruleAllowance,
+                       onUpgrade: showPaywall,
                        shouldShowImportList: $shouldShowImportList
         )
+            .presentsPaywall(for: .ruleLimit, .meter)
             // Display Filter import dialog when needed
             .onChange(of: store.state.filters.filterImportInProgress, perform: { status in
                 // Add a little delay to allow the File Selection view to dismiss
@@ -122,6 +125,10 @@ extension FilterListContainerView {
     func importFiltersFromURL(url: URL) {
         let action: FilterAction = .loadFromURL(url: url)
         store.dispatch(.filter(action: action))
+    }
+
+    func showPaywall(_ trigger: PaywallTrigger) {
+        store.dispatch(.purchases(action: .showPaywall(trigger)))
     }
 
     func showError(error: FilterError) {

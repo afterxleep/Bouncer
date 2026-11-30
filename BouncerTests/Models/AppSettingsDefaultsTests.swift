@@ -33,6 +33,22 @@ class AppSettingsDefaultsTests: XCTestCase {
         XCTAssertEqual(appSettingsB.lastVersionPromptedForReview, "\(version)")
     }
 
+    func testEntitlementDefaultsToFree() {
+        XCTAssertEqual(appSettingsA.entitlement, .free)
+    }
+
+    func testEntitlementSurvivesARelaunch() {
+        appSettingsA.entitlement = .lifetime
+        XCTAssertEqual(appSettingsB.entitlement, .lifetime)
+        appSettingsA.entitlement = .subscriber
+        XCTAssertEqual(appSettingsB.entitlement, .subscriber)
+    }
+
+    func testAnUnreadableStoredEntitlementFallsBackToFree() {
+        userDefaults.set("platinum", forKey: AppSettingsKeys.entitlement.rawValue)
+        XCTAssertEqual(appSettingsA.entitlement, .free)
+    }
+
     func testNumberOfLaunches() {
         XCTAssertEqual(appSettingsA.numberOfLaunches, 0)
         let launches = Int.random(in: 1..<10000)

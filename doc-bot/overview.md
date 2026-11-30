@@ -15,6 +15,10 @@ Create a rule, enter `309` as the text to match, choose **Sender** under **Look 
 
 Choose **Sender**, rather than **Anywhere**, so a message body that merely mentions `309` does not match. The matching implementation is `Bouncer/Models/SMSFilter/SMSOfflineFilter.swift` → `applyFilter(filter:message:)`.
 
+## Free plan limit
+
+The free plan holds 5 rules. Once it is full, **+** and importing open the Bouncer Unlimited offer instead of saving; existing rules keep working and stay editable. The check is `RuleAllowance` in `Bouncer/Models/Purchases/Entitlement.swift`, enforced for every route by `ruleLimitMiddleware` in `Bouncer/Middlewares/PurchaseMiddleware.swift`.
+
 ## iOS message-filter limits
 
 iOS only sends eligible messages from unknown senders to third-party text-message filters. A sender saved in Contacts, marked as known, or replied to three or more times is not eligible; use the system block/report controls for those senders instead. In Messages, turn on **Screen Unknown Senders** and then enable **Text Message Filter** and Bouncer under **Manage Filtering** before testing the rule.

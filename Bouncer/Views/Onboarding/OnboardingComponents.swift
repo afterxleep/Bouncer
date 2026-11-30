@@ -15,11 +15,8 @@ enum OnboardingStyle {
     /// A lifted tint of the brand blue, for icons on the field.
     static let accentLight = Color(red: 0.66, green: 0.72, blue: 0.82)
 
-    // The same room as the rest of the app. Onboarding used to run on its own
-    // lighter blue, so the first thing that happened after "Done" was the
-    // background changing colour.
-    static let backgroundTop = Stage.top
-    static let backgroundBottom = Stage.bottom
+    /// The plain system background Apple's own welcome screens stand on.
+    static let backgroundTop = Color(.systemBackground)
 
     // Onboarding stands on the same stage as the app, so its type follows the
     // system appearance too.
@@ -38,20 +35,16 @@ enum OnboardingStyle {
 
 struct OnboardingBackdrop: View {
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [OnboardingStyle.backgroundTop, OnboardingStyle.backgroundBottom],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-            LinearGradient(colors: [Stage.adaptive(light: Color.white.opacity(0.4),
-                                                   dark: Color.white.opacity(0.06)), .clear],
-                           startPoint: .top, endPoint: .bottom)
-                .frame(height: 180)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .ignoresSafeArea()
-        }
+        OnboardingStyle.backgroundTop.ignoresSafeArea()
+    }
+}
+
+/// The full-width button at the foot of a welcome-style screen.
+struct CallToAction: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .controlSize(.large)
+            .buttonBorderShape(.capsule)
     }
 }
 

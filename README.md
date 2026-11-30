@@ -13,7 +13,7 @@ Bouncer checks messages against a user-defined blacklist, providing a personaliz
 ## Features
 * Filter SMS messages using a simple list of words
 * Categorize filtered messages in iOS 16+ sections (Junk, Transaction, Promotion) and subcategories
-* Unlimited filter rules
+* Free for up to 5 filter rules; unlimited rules with the Bouncer Unlimited subscription
 * Localized in English, Spanish, and more
 * Support for both word lists and regular (PCRE) expressions
 * Import and export filter rules
@@ -28,6 +28,14 @@ Feeling adventurous? Join the [beta test group in TestFlight](https://testflight
 
 ### Looking for an Older Version?
 The older 1.x version (UIKit-based) is no longer available in the App Store, but you can obtain the source code and build it from [the 1.20 release](https://github.com/afterxleep/Bouncer/releases/tag/v1.2.0).
+
+## Plans
+Bouncer is free to download and holds 5 rules. **Bouncer Unlimited**, a monthly subscription, removes the limit.
+
+* Anyone who bought Bouncer while it was a paid app has unlimited rules forever. The app recognises the original App Store purchase by itself; there is nothing to restore.
+* Going over the limit never deletes or disables anything. If a subscription ends, every existing rule keeps filtering and can still be edited or deleted; only adding and importing new rules waits until you resubscribe or drop below 5.
+
+The limit, product identifier and the build number that separates paid downloads from free ones live in `Bouncer/Models/Purchases/PurchaseConfiguration.swift`. `Bouncer/Config/Bouncer.storekit` mirrors the App Store Connect product for local testing.
 
 ## Tech Stack/Specs
 Bouncer is written entirely in Swift and features:

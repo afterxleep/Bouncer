@@ -1,0 +1,65 @@
+{
+  "identifier" : "B0C5E2A1",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "B0C5E2A2",
+      "localizations" : [
+
+      ],
+      "name" : "Bouncer Unlimited",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "0.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "B0C5E2A3",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Unlimited rules for every message you want sorted.",
+              "displayName" : "Bouncer Unlimited",
+              "locale" : "en_US"
+            },
+            {
+              "description" : "Reglas ilimitadas para ordenar todos tus mensajes.",
+              "displayName" : "Bouncer Ilimitado",
+              "locale" : "es_ES"
+            }
+          ],
+          "productID" : "com.banshai.bouncer.unlimited.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Bouncer Unlimited Monthly",
+          "subscriptionGroupID" : "B0C5E2A2",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

@@ -110,6 +110,9 @@ struct FilterListView: View {
     let importFiltersFromURL: (URL) -> Void
     let openSettings: () -> Void
     let showError: (FilterError) -> Void
+    /// How many more rules this customer may add.
+    var allowance: RuleAllowance
+    let onUpgrade: (PaywallTrigger) -> Void
     @Binding var shouldShowImportList: Bool
 
     @State private var showingHelp = false
@@ -118,8 +121,6 @@ struct FilterListView: View {
     @State private var searchText = ""
     @State private var scope: RuleScope = .junk
     @State private var deleteCount = 0
-    @State private var scrolled = false
-    @State private var atBottom = false
     @State private var editingFilter: Filter?
     /// What each rule has caught, read from the shared container the filter
     /// extension writes to. Refreshed whenever the app comes forward, since the
@@ -149,46 +150,27 @@ struct FilterListView: View {
         }
     }
 
+    /// Rules, not messages: the lane summary owns the message count.
+    private var subtitle: LocalizedStringKey {
+        filters.isEmpty ? "HEADER_NO_RULES" : "HEADER_RULE_SUMMARY \(filters.count)"
+    }
+
     var body: some View {
         NavigationStack {
-            ZStack {
-                BackgroundView()
-                content
-            }
-            // The screen draws its own masthead, so there is nothing in the
-            // navigation bar to carry a scroll-edge material. Cover the status
-            // bar band instead, fading in once content travels under it —
-            // without this the lane selector slid behind the clock.
-            .safeAreaInset(edge: .top, spacing: 0) {
-                // A zero-height inset whose background is explicitly allowed to
-                // bleed upward, which fills exactly the status bar band.
-                Color.clear
-                    .frame(height: 0)
-                    .background(.ultraThinMaterial, ignoresSafeAreaEdges: .top)
-                    .opacity(scrolled ? 1 : 0)
-                    .animation(.easeOut(duration: 0.18), value: scrolled)
-                    .allowsHitTesting(false)
-            }
-            // The system's own edge effect rather than a painted gradient: a
-            // solid fade to the stage colour drew a visible band, because the
-            // background gradient hasn't reached that colour by the time the
-            // fade starts.
-            .scrollEdgeEffectStyle(.soft, for: .bottom)
-            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-            .navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(item: $editingFilter) { filter in
-                FilterDetailContainerView(interactionType: .update, filter: filter) { destination in
-                    scope = RuleScope(destination: destination)
+            content
+                .navigationTitle("LIST_VIEW_TITLE")
+                .navigationSubtitle(Text(subtitle))
+                .navigationDestination(item: $editingFilter) { filter in
+                    FilterDetailContainerView(interactionType: .update, filter: filter) { destination in
+                        scope = RuleScope(destination: destination)
+                    }
                 }
-            }
-            .toolbar {
-                DefaultToolbarItem(kind: .search, placement: .bottomBar)
-                ToolbarSpacer(.flexible, placement: .bottomBar)
-                ToolbarItemGroup(placement: .bottomBar) {
-                    libraryMenu
-                    addButton
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) { libraryMenu }
+                    DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                    ToolbarSpacer(.flexible, placement: .bottomBar)
+                    ToolbarItem(placement: .bottomBar) { addButton }
                 }
-            }
         }
         .searchable(text: $searchText, prompt: Text("SEARCH_RULES"))
         // Rule phrases are lower-case far more often than not; the keyboard
@@ -216,7 +198,7 @@ struct FilterListView: View {
             ImportFilterListContainerView()
         }
         .sheet(isPresented: $showingHelp) {
-            HelpView()
+            SettingsView()
         }
         .sheet(isPresented: $showingFilterDetail) {
             FilterDetailContainerView(selectedDestination: scope.defaultDestination) { destination in
@@ -281,10 +263,6 @@ private extension FilterListView {
         RuleActivityStore.shared.prune(keeping: Set(filters.map(\.id)))
     }
 
-    /// A `List` rather than a scrolling stack: swipe-to-delete is the gesture
-    /// people reach for on a row, and it is worth using the system's rather than
-    /// approximating it with a drag. Every chrome affordance is switched off so
-    /// the cards still sit on the stage.
     var content: some View {
         // Everything derived from `filters` × `activity` is worked out once
         // here and handed down. Read as computed properties they were
@@ -296,109 +274,116 @@ private extension FilterListView {
         let idle = idleRules
 
         return List {
-            Group {
-                header
+            Section {
+                lanePicker
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
 
-                ScopeSelector(selection: $scope, counts: count) { lane in
-                    analytics.track(.ruleLaneChanged(lane: lane, laneRuleCount: count(lane)))
-                }
-                    .padding(.horizontal, Metrics.l)
-                    .padding(.bottom, Metrics.m)
-
-                if rows.isEmpty {
+            if rows.isEmpty {
+                Section {
                     emptyState
-                        .padding(.horizontal, Metrics.l)
-                        .padding(.top, Metrics.xl)
-                } else {
-                    // Above the rules, not below them: at the foot of a long
-                    // list the lane's summary is unreachable exactly when it
-                    // matters most. It only appears once there is something to
-                    // report — a big "0" over a flat line is pure noise on a
-                    // lane that simply hasn't caught anything yet.
-                    if searchText.isEmpty, history.contains(where: { $0 > 0 }) {
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                }
+            } else {
+                // Above the rules, not below them: at the foot of a long list
+                // the lane's summary is unreachable exactly when it matters
+                // most. It only appears once there is something to report.
+                if searchText.isEmpty, history.contains(where: { $0 > 0 }) {
+                    Section {
                         LaneSummary(scope: scope, history: history, idleRules: idle)
-                            .padding(.horizontal, Metrics.l)
-                            .padding(.bottom, Metrics.xl)
                     }
-                    RuleListHeader(count: rows.count)
-                        .padding(.horizontal, Metrics.l)
-                        .padding(.bottom, Metrics.m)
+                }
+
+                Section {
+                    ForEach(rows) { filter in
+                        ruleRow(filter, peak: peak)
+                    }
+                } header: {
+                    Text("RULE_SECTION_HEADER \(rows.count)")
                 }
             }
-            .modifier(BareRow())
 
-            ForEach(rows) { filter in
-                ruleRow(filter, peak: peak)
-                    .modifier(BareRow())
-                    .padding(.horizontal, Metrics.l)
-                    .padding(.bottom, 10)
+            if let limit = allowance.limit, searchText.isEmpty {
+                Section {
+                    FreePlanMeter(used: allowance.ruleCount, limit: limit) {
+                        onUpgrade(.meter)
+                    }
+                } footer: {
+                    Text("PLAN_METER_FOOTER \(limit)")
+                }
             }
-
-            Color.clear
-                .frame(height: 120)
-                .modifier(BareRow())
         }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .environment(\.defaultMinListRowHeight, 0)
-        .scrollIndicators(.hidden)
-        .onScrollGeometryChange(for: Bool.self) { geometry in
-            geometry.contentOffset.y > 8
-        } action: { _, isScrolled in
-            scrolled = isScrolled
-        }
+        .listStyle(.insetGrouped)
         .animation(.smooth(duration: 0.3), value: rows)
         .animation(.snappy(duration: 0.3), value: scope)
     }
 
-    /// Masthead. This is a tool people open to do one job, so the header states
-    /// the facts and gets out of the way — no decoration above the fold.
-    var header: some View {
-        RulesHeader(total: filters.count)
-            .padding(.horizontal, Metrics.l)
-            .padding(.top, 0)
-            .padding(.bottom, Metrics.l)
+    /// Reports only a lane the user picked, not one the list moved to by
+    /// itself after a rule was saved into it.
+    var lanePicker: some View {
+        Picker("SCOPE_PICKER_LABEL", selection: Binding(
+            get: { scope },
+            set: { lane in
+                if lane != scope {
+                    analytics.track(.ruleLaneChanged(lane: lane, laneRuleCount: count(lane)))
+                }
+                scope = lane
+            })
+        ) {
+            ForEach(RuleScope.allCases) { lane in
+                Text(lane.title).tag(lane)
+            }
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("rules.lane")
     }
 
-    /// A button driving `navigationDestination` rather than a `NavigationLink`:
-    /// inside a `List` the link draws its own disclosure accessory outside the
-    /// card, so every row had two chevrons.
+    /// A button driving `navigationDestination` rather than a `NavigationLink`,
+    /// so opening a rule can be reported before the editor appears.
     func ruleRow(_ filter: Filter, peak: Int) -> some View {
         Button {
             analytics.track(.ruleOpened(filter))
             editingFilter = filter
         } label: {
-            RuleCard(filter: filter,
-                     showsCategory: scope == .categories,
-                     activity: activity[filter.id],
-                     peak: peak)
+            RuleRow(filter: filter,
+                    showsCategory: scope == .categories,
+                    activity: activity[filter.id],
+                    peak: peak)
         }
-        .buttonStyle(.plain)
         // Destructive stays red whatever lane it is in: a green "Delete" in the
         // Safe lane would be actively misleading.
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button("DELETE", systemImage: "trash", role: .destructive) {
                 delete(filter, method: .swipe)
             }
-            .tint(.red)
         }
         .contextMenu {
             Button("DELETE", systemImage: "trash", role: .destructive) {
                 delete(filter, method: .contextMenu)
             }
         }
-        .transition(.asymmetric(
-            insertion: .scale(scale: 0.94).combined(with: .opacity),
-            removal: .scale(scale: 0.9).combined(with: .opacity)))
     }
 
     @ViewBuilder var emptyState: some View {
         if !searchText.trimmed.isEmpty {
-            NoResultsStage(query: searchText.trimmed)
+            ContentUnavailableView.search(text: searchText.trimmed)
         } else {
-            EmptyStage(scope: scope) {
-                analytics.track(.addRuleTapped(source: .emptyState, lane: scope))
-                showingFilterDetail = true
+            ContentUnavailableView {
+                Label(scope.emptyTitle, systemImage: scope.symbol)
+            } description: {
+                Text(scope.emptyMessage)
+            } actions: {
+                // Says what it will make, so it doesn't read as a duplicate of
+                // the toolbar's "+".
+                Button(scope.addRuleTitle) {
+                    analytics.track(.addRuleTapped(source: .emptyState, lane: scope))
+                    startNewRule()
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .accessibilityIdentifier("rules.empty.add")
             }
         }
     }
@@ -411,11 +396,9 @@ private extension FilterListView {
     var addButton: some View {
         Button("ADD_RULE", systemImage: "plus") {
             analytics.track(.addRuleTapped(source: .toolbar, lane: scope))
-            showingFilterDetail = true
+            startNewRule()
         }
-        // Always the brand tint: coloured by lane, the "+" turned red in Junk,
-        // and a red plus reads as destructive.
-        .tint(Brand.tint)
+        .accessibilityIdentifier("rules.add")
     }
 
     var libraryMenu: some View {
@@ -430,14 +413,24 @@ private extension FilterListView {
                 }
             }
             Divider()
-            Button("HELP", systemImage: "questionmark.circle") {
+            Button("SETTINGS", systemImage: "gearshape") {
                 analytics.track(.helpOpened(source: .libraryMenu))
                 showingHelp = true
             }
         } label: {
             Label("MORE_ACTIONS", systemImage: "ellipsis")
         }
-        .tint(Stage.label)
+        .accessibilityIdentifier("rules.more")
+    }
+
+    /// Offers the subscription instead of an editor whose rule couldn't be
+    /// saved.
+    func startNewRule() {
+        if allowance.canAdd() {
+            showingFilterDetail = true
+        } else {
+            onUpgrade(.ruleLimit)
+        }
     }
 
     func delete(_ filter: Filter, method: RuleDeleteMethod) {
@@ -446,16 +439,6 @@ private extension FilterListView {
         withAnimation(.smooth(duration: 0.3)) {
             onDelete(filter.id)
         }
-    }
-}
-
-/// Removes every default list decoration so a row is just the card.
-private struct BareRow: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
     }
 }
 
@@ -469,5 +452,7 @@ private struct BareRow: ViewModifier {
                    importFiltersFromURL: { _ in },
                    openSettings: {},
                    showError: { _ in },
+                   allowance: RuleAllowance(entitlement: .free, ruleCount: 2),
+                   onUpgrade: { _ in },
                    shouldShowImportList: .constant(false))
 }
