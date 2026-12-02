@@ -1,65 +1,78 @@
 {
-  "identifier" : "B0C5E2A1",
-  "nonRenewingSubscriptions" : [
-
-  ],
-  "products" : [
-
-  ],
-  "settings" : {
-    "_failTransactionsEnabled" : false,
-    "_locale" : "en_US",
-    "_storefront" : "USA",
-    "_storeKitErrors" : [
-
-    ]
+  "identifier": "B0C5E2A1",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
   },
-  "subscriptionGroups" : [
+  "subscriptionGroups": [
     {
-      "id" : "B0C5E2A2",
-      "localizations" : [
-
-      ],
-      "name" : "Bouncer Unlimited",
-      "subscriptions" : [
+      "id": "B0C5E2A2",
+      "localizations": [],
+      "name": "Bouncer Unlimited",
+      "subscriptions": [
         {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
-          "displayPrice" : "0.99",
-          "familyShareable" : false,
-          "groupNumber" : 1,
-          "internalID" : "B0C5E2A3",
-          "introductoryOffer" : null,
-          "localizations" : [
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "2.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "B0C5E2A3",
+          "introductoryOffer": null,
+          "localizations": [
             {
-              "description" : "Unlimited rules for every message you want sorted.",
-              "displayName" : "Bouncer Unlimited",
-              "locale" : "en_US"
+              "description": "Unlimited rules for every message you want sorted.",
+              "displayName": "Bouncer Unlimited Monthly",
+              "locale": "en_US"
             },
             {
-              "description" : "Reglas ilimitadas para ordenar todos tus mensajes.",
-              "displayName" : "Bouncer Ilimitado",
-              "locale" : "es_ES"
+              "description": "Reglas ilimitadas para ordenar todos tus mensajes.",
+              "displayName": "Bouncer Ilimitado Mensual",
+              "locale": "es_ES"
             }
           ],
-          "productID" : "com.banshai.bouncer.unlimited.monthly",
-          "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "Bouncer Unlimited Monthly",
-          "subscriptionGroupID" : "B0C5E2A2",
-          "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
+          "productID": "com.banshai.bouncer.unlimited.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Bouncer Unlimited Monthly",
+          "subscriptionGroupID": "B0C5E2A2",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "14.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "B0C5E2A4",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Unlimited rules for every message you want sorted.",
+              "displayName": "Bouncer Unlimited Yearly",
+              "locale": "en_US"
+            },
+            {
+              "description": "Reglas ilimitadas para ordenar todos tus mensajes.",
+              "displayName": "Bouncer Ilimitado Anual",
+              "locale": "es_ES"
+            }
+          ],
+          "productID": "com.banshai.bouncer.unlimited.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Bouncer Unlimited Yearly",
+          "subscriptionGroupID": "B0C5E2A2",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
         }
       ]
     }
   ],
-  "version" : {
-    "major" : 4,
-    "minor" : 0
+  "version": {
+    "major": 4,
+    "minor": 0
   }
 }

@@ -9,7 +9,10 @@ import Combine
 
 class FilterStoreFileTests: XCTestCase {
 
-    var filterStore = FilterStoreFile()
+    /// Never the shared file: on a device that is the customer's real rules.
+    let rulesURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("BouncerTests-\(UUID().uuidString).json")
+    lazy var filterStore = FilterStoreFile(fileURL: rulesURL)
 
     var filters: [Filter] = [
         Filter(id: UUID(), phrase: "rappi", type: .any, action: .junk),
@@ -45,7 +48,23 @@ class FilterStoreFileTests: XCTestCase {
     }
     
     override func tearDown() {
+        try? FileManager.default.removeItem(at: rulesURL)
         _ = filterStore.reset()
+    }
+
+    /// Tests run hosted in the real app. On a phone the shared file is the
+    /// customer's rule list, and a test that wrote to it wiped it.
+    func test05_AStoreNeverTouchesTheSharedRulesFile() throws {
+        let shared = try XCTUnwrap(FilterStoreFile.sharedFileURL)
+        let before = try? Data(contentsOf: shared)
+
+        _ = fetchFilters()
+        let reset = expectation(description: "reset")
+        _ = filterStore.reset().sink(receiveCompletion: { _ in reset.fulfill() }, receiveValue: { _ in })
+        wait(for: [reset], timeout: 2)
+
+        XCTAssertEqual(try? Data(contentsOf: shared), before)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: rulesURL.path))
     }
 
     func test10_AddFilters() {
@@ -128,8 +147,8 @@ class FilterStoreFileTests: XCTestCase {
             FilterV1(id: UUID(), phrase: "[b-chm-pP]at|ot", type: .message, action: .junk, useRegex: true),
             FilterV1(id: UUID(), phrase: "YoUR COdE", type: .message, action: .junk, useRegex: false)
         ]
-        guard let data = try? JSONEncoder().encode(oldStoreData),
-              let url = FilterStoreFile.fileURL else {
+        let url = rulesURL
+        guard let data = try? JSONEncoder().encode(oldStoreData) else {
             XCTFail("Could not encode legacy data")
             return
         }
@@ -193,7 +212,7 @@ class FilterStoreFileTests: XCTestCase {
         [{"id":"\(id.uuidString)","type":"sender","phrase":"discount",\
         "action":"promotion","subAction":"promotionCoupons","useRegex":false}]
         """
-        let url = try XCTUnwrap(FilterStoreFile.fileURL)
+        let url = rulesURL
         try Data(previousVersion.utf8).write(to: url)
 
         let rules = fetchFilters()
@@ -204,6 +223,58 @@ class FilterStoreFileTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: url), Data(previousVersion.utf8))
     }
     
+    /// Importing a rule you already have adds a copy under a new id; the copy
+    /// must keep every setting, or it matches differently from the original.
+    func test16_ACopyOfAnExistingRuleKeepsItsSettings() {
+        let original = Filter(id: UUID(), phrase: "Bank", type: .sender, action: .allow, subAction: .allow,
+                              useRegex: false, caseSensitive: true,
+                              createdAt: Date(timeIntervalSince1970: 1_800_000_000))
+        let added = expectation(description: "original saved")
+        _ = filterStore.addMany(filters: [original]).sink(receiveCompletion: { _ in }, receiveValue: { added.fulfill() })
+        wait(for: [added], timeout: 1)
+
+        let again = expectation(description: "copy saved")
+        _ = filterStore.addMany(filters: [original]).sink(receiveCompletion: { _ in }, receiveValue: { again.fulfill() })
+        wait(for: [again], timeout: 1)
+
+        let copy = fetchFilters().first { $0.phrase == "Bank" && $0.id != original.id }
+        XCTAssertEqual(copy?.caseSensitive, true)
+        XCTAssertEqual(copy?.createdAt, original.createdAt)
+        XCTAssertEqual(copy?.subAction, .allow)
+    }
+
+    /// Importing gives rules a date; a rule already in the list under the same
+    /// id must still come back as a separate copy, or deleting one deletes both.
+    func test17_ReimportingARuleNeverDuplicatesItsID() {
+        let existing = Filter(id: UUID(), phrase: "Casino", action: .junk)
+        let added = expectation(description: "original saved")
+        _ = filterStore.addMany(filters: [existing]).sink(receiveCompletion: { _ in }, receiveValue: { added.fulfill() })
+        wait(for: [added], timeout: 1)
+
+        var reimported = existing
+        reimported.createdAt = Date(timeIntervalSince1970: 1_800_000_000)
+        let again = expectation(description: "re-import saved")
+        _ = filterStore.addMany(filters: [reimported]).sink(receiveCompletion: { _ in }, receiveValue: { again.fulfill() })
+        wait(for: [again], timeout: 1)
+
+        let ids = fetchFilters().map(\.id)
+        XCTAssertEqual(Set(ids).count, ids.count, "two rules share an id")
+    }
+
+    /// A file can repeat an id. Each rule must still get its own, or a group
+    /// of rules would count as one against the plan and be deleted together.
+    func test18_RulesSharingAnIDInOneImportEachGetTheirOwn() {
+        let shared = UUID()
+        let batch = (1...3).map { Filter(id: shared, phrase: "dupe \($0)", action: .junk) }
+        let added = expectation(description: "batch saved")
+        _ = filterStore.addMany(filters: batch).sink(receiveCompletion: { _ in }, receiveValue: { added.fulfill() })
+        wait(for: [added], timeout: 1)
+
+        let ids = fetchFilters().filter { $0.phrase.hasPrefix("dupe") }.map(\.id)
+        XCTAssertEqual(ids.count, 3)
+        XCTAssertEqual(Set(ids).count, 3)
+    }
+
     private func fetchFilters() -> [Filter] {
         let expectation = self.expectation(description: "Fetch Filters")
         var filters: [Filter] = []

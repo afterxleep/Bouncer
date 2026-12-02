@@ -108,10 +108,11 @@ struct FilterListView: View {
     let onDelete: (UUID) -> Void
     let onImport: ([Filter]) -> Void
     let importFiltersFromURL: (URL) -> Void
-    let openSettings: () -> Void
     let showError: (FilterError) -> Void
     /// How many more rules this customer may add.
     var allowance: RuleAllowance
+    /// Rules the filter skips because the plan doesn't cover them.
+    var pausedRuleIDs: Set<UUID> = []
     let onUpgrade: (PaywallTrigger) -> Void
     @Binding var shouldShowImportList: Bool
 
@@ -251,7 +252,11 @@ private extension FilterListView {
     /// Rules that haven't matched anything in the window.
     var idleRules: [Filter] {
         let today = RuleActivityStore.dayIndex()
-        return scopedFilters.filter { (activity.rules[$0.id.uuidString]?.recentTotal(endingOn: today) ?? 0) == 0 }
+        // A paused rule can't match, so it isn't one worth flagging.
+        return scopedFilters.filter {
+            !pausedRuleIDs.contains($0.id)
+                && (activity.rules[$0.id.uuidString]?.recentTotal(endingOn: today) ?? 0) == 0
+        }
     }
 
     func refreshActivity() {
@@ -311,7 +316,11 @@ private extension FilterListView {
                         onUpgrade(.meter)
                     }
                 } footer: {
-                    Text("PLAN_METER_FOOTER \(limit)")
+                    if pausedRuleIDs.isEmpty {
+                        Text("PLAN_METER_FOOTER \(limit)")
+                    } else {
+                        Text("PLAN_PAUSED_FOOTER \(limit)")
+                    }
                 }
             }
         }
@@ -350,7 +359,8 @@ private extension FilterListView {
             RuleRow(filter: filter,
                     showsCategory: scope == .categories,
                     activity: activity[filter.id],
-                    peak: peak)
+                    peak: peak,
+                    isPaused: pausedRuleIDs.contains(filter.id))
         }
         // Destructive stays red whatever lane it is in: a green "Delete" in the
         // Safe lane would be actively misleading.
@@ -407,7 +417,7 @@ private extension FilterListView {
                 analytics.track(.importStarted)
                 showingFileImporter = true
             }
-            if let fileURL = FilterStoreFile.fileURL {
+            if let fileURL = FilterStoreFile.sharedFileURL {
                 ShareLink(item: fileURL) {
                     Label("EXPORT_BLOCK_LIST", systemImage: "square.and.arrow.up")
                 }
@@ -450,7 +460,6 @@ private extension FilterListView {
                    onDelete: { _ in },
                    onImport: { _ in },
                    importFiltersFromURL: { _ in },
-                   openSettings: {},
                    showError: { _ in },
                    allowance: RuleAllowance(entitlement: .free, ruleCount: 2),
                    onUpgrade: { _ in },

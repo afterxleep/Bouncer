@@ -56,6 +56,13 @@ func analyticsMiddleware(tracker: AnalyticsTracking,
     }
 
     return { state, action in
+        // Runs ahead of `ruleLimitMiddleware`, which stops a write past the
+        // free limit; that write is reported as the paywall it raised instead.
+        if let trigger = state.paywallTrigger(blocking: action) {
+            tracker.track(.paywallShown(trigger: trigger, ruleCount: state.filters.filters.count))
+            return Empty().eraseToAnyPublisher()
+        }
+
         switch action {
 
         case .settings(action: .appLaunched):
@@ -107,14 +114,15 @@ func analyticsMiddleware(tracker: AnalyticsTracking,
             guard state.purchases.paywall != nil else { break }
             tracker.track(.paywallShown(trigger: trigger, ruleCount: state.filters.filters.count))
 
-        case .purchases(action: .entitlementChanged), .purchases(action: .restoreFinished(.success)):
+        case .purchases(action: .storeRecordChanged), .purchases(action: .restoreFinished(.success)):
             let plan = state.purchases.entitlement
             if plan != reportedPlan {
                 registerProfile(rules: RuleLibraryStats(filters: state.filters.filters), plan: plan)
                 tracker.track(.planChanged(from: reportedPlan, to: plan))
                 reportedPlan = plan
             }
-            if case .purchases(action: .restoreFinished) = action {
+            // An abandoned restore has no outcome to report.
+            if case .purchases(action: .restoreFinished) = action, state.purchases.restore != .idle {
                 tracker.track(.restoreFinished(state.purchases.restore))
             }
 

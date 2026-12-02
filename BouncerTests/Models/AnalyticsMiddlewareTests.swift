@@ -30,7 +30,9 @@ final class AnalyticsMiddlewareTests: XCTestCase {
         return AppStore(
             initialState: AppState(
                 settings: SettingsState(hasLaunchedApp: onboardingCompleted, analyticsConsent: consent),
-                filters: FilterState(filters: filters)
+                filters: FilterState(filters: filters),
+                // A free user the App Store has already answered for.
+                purchases: PurchaseState(entitlement: .free, planConfirmed: true)
             ),
             reducer: appReducer,
             middlewares: [analyticsMiddleware(tracker: spy, launch: launch, now: { self.launchDate })]
@@ -232,7 +234,7 @@ final class AnalyticsMiddlewareTests: XCTestCase {
     func testSubscribingReportsThePlanChangeAndUpdatesTheProfile() {
         let store = makeStore()
 
-        store.dispatch(.purchases(action: .entitlementChanged(.subscriber)))
+        store.dispatch(.purchases(action: .storeRecordChanged(.subscriber)))
 
         XCTAssertEqual(spy.events, [.planChanged(from: .free, to: .subscriber)])
         XCTAssertEqual(spy.registered.last?["plan"], "subscriber")
@@ -241,9 +243,9 @@ final class AnalyticsMiddlewareTests: XCTestCase {
     func testTheStoreConfirmingTheSamePlanReportsNoChange() {
         let store = makeStore()
 
-        store.dispatch(.purchases(action: .entitlementChanged(.free)))
-        store.dispatch(.purchases(action: .entitlementChanged(.subscriber)))
-        store.dispatch(.purchases(action: .entitlementChanged(.subscriber)))
+        store.dispatch(.purchases(action: .storeRecordChanged(.free)))
+        store.dispatch(.purchases(action: .storeRecordChanged(.subscriber)))
+        store.dispatch(.purchases(action: .storeRecordChanged(.subscriber)))
 
         XCTAssertEqual(spy.events(named: "plan_changed").count, 1)
     }
@@ -258,16 +260,26 @@ final class AnalyticsMiddlewareTests: XCTestCase {
     func testRestoringReportsTheRequestAndItsOutcome() {
         let store = makeStore()
 
-        store.dispatch(.purchases(action: .restore))
+        store.dispatch(.purchases(action: .restore(from: .settings)))
         store.dispatch(.purchases(action: .restoreFinished(.failure(.storeUnavailable))))
 
         XCTAssertEqual(spy.events, [.restoreRequested, .restoreFinished(.failed)])
     }
 
+    func testAnAbandonedRestoreReportsNoOutcome() {
+        let store = makeStore()
+        store.dispatch(.purchases(action: .restore(from: .paywall)))
+        store.dispatch(.purchases(action: .clearRestoreStatus))
+
+        store.dispatch(.purchases(action: .restoreFinished(.success(.free))))
+
+        XCTAssertEqual(spy.events, [.restoreRequested])
+    }
+
     func testBackingOutOfARestoreReportsNoOutcome() {
         let store = makeStore()
 
-        store.dispatch(.purchases(action: .restore))
+        store.dispatch(.purchases(action: .restore(from: .settings)))
         store.dispatch(.purchases(action: .restoreFinished(.failure(.cancelled))))
 
         XCTAssertEqual(spy.events, [.restoreRequested])

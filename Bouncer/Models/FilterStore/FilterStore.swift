@@ -40,9 +40,12 @@ struct Filter: Hashable, Identifiable, Equatable, Codable {
     var subAction: FilterDestination
     var caseSensitive: Bool = false
     var useRegex: Bool = false
+    /// When the rule was written. Absent for rules saved before it was
+    /// recorded, which are older than any rule that has it.
+    var createdAt: Date? = nil
 
     private enum CodingKeys: String, CodingKey {
-        case id, type, phrase, action, subAction, caseSensitive, useRegex
+        case id, type, phrase, action, subAction, caseSensitive, useRegex, createdAt
     }
 
     init(from decoder: Decoder) throws {
@@ -62,6 +65,7 @@ struct Filter: Hashable, Identifiable, Equatable, Codable {
         }
         caseSensitive = try values.decodeIfPresent(Bool.self, forKey: .caseSensitive) ?? false
         useRegex = try values.decodeIfPresent(Bool.self, forKey: .useRegex) ?? false
+        createdAt = try values.decodeIfPresent(Date.self, forKey: .createdAt)
     }
 
     init(id: UUID,
@@ -70,7 +74,8 @@ struct Filter: Hashable, Identifiable, Equatable, Codable {
          action: FilterDestination = .junk,
          subAction: FilterDestination = .none,
          useRegex: Bool = false,
-         caseSensitive: Bool = false
+         caseSensitive: Bool = false,
+         createdAt: Date? = nil
     ) {
         self.id = id
         self.type = type
@@ -79,6 +84,7 @@ struct Filter: Hashable, Identifiable, Equatable, Codable {
         self.subAction = subAction
         self.useRegex = useRegex
         self.caseSensitive = caseSensitive
+        self.createdAt = createdAt
     }
 }
 

@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import StoreKit
 
 /// What the customer is entitled to. The raw values are persisted.
 enum Entitlement: String, Equatable {
@@ -16,10 +17,23 @@ enum Entitlement: String, Equatable {
     var hasUnlimitedRules: Bool { self != .free }
 }
 
+/// What the App Store says the customer owns.
+struct StoreRecord: Equatable {
+    /// Whether the original download predates the free version; `nil` when
+    /// the App Store's record of it couldn't be read.
+    var paidForApp: Bool?
+    /// An active Bouncer Unlimited subscription.
+    var subscribed: Bool
+    /// When an active subscription that has been cancelled runs out; `nil`
+    /// while it renews, or when there is none.
+    var subscriptionEnds: Date? = nil
+}
+
 /// How many more rules a customer may add.
 ///
-/// The limit only ever stops new rules. A customer already over it — a lapsed
-/// subscriber, say — keeps every rule they have.
+/// The limit stops new rules. A customer already over it — a lapsed
+/// subscriber, say — keeps every rule, though only the oldest filter (see
+/// `RuleQuota`).
 struct RuleAllowance: Equatable {
     let entitlement: Entitlement
     let ruleCount: Int
@@ -52,5 +66,21 @@ enum LegacyPurchasePolicy {
         let build = originalAppVersion.trimmingCharacters(in: .whitespacesAndNewlines)
         guard build.first?.isNumber == true else { return false }
         return build.compare(firstFreeBuild, options: .numeric) == .orderedAscending
+    }
+}
+
+/// Why the App Store's record of the original download couldn't be read.
+enum DownloadLookupFailure: Equatable {
+    /// The customer was asked to sign in and said no: don't ask again unprompted.
+    case declined
+    /// Offline or the App Store didn't answer: worth trying again later.
+    case unavailable
+
+    init(_ error: Error) {
+        if case StoreKitError.userCancelled = error {
+            self = .declined
+        } else {
+            self = .unavailable
+        }
     }
 }

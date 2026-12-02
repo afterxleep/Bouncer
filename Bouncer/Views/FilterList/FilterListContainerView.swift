@@ -82,9 +82,9 @@ struct FilterListContainerView: View {
                        onDelete: deleteFilter,
                        onImport: importFilters,
                        importFiltersFromURL: importFiltersFromURL,
-                       openSettings: {},
                        showError: showError(error:),
                        allowance: store.state.ruleAllowance,
+                       pausedRuleIDs: store.state.pausedRuleIDs,
                        onUpgrade: showPaywall,
                        shouldShowImportList: $shouldShowImportList
         )

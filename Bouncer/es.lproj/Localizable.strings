@@ -185,8 +185,8 @@
 /* Help */
 "HELP_INTRO" = "Bouncer solo filtra mensajes cuando le has indicado a iOS que lo use. Si no se filtra nada, casi siempre es por estos pasos.";
 "HELP_SETUP_SECTION" = "Activar el filtrado";
-"HELP_SETUP_FOOTER" = "iOS no permite que una app active su propio filtro de mensajes, así que hay que hacerlo una vez en Ajustes.";
-"HELP_OPEN_SETTINGS" = "Llévame a Ajustes";
+"HELP_SETUP_FOOTER" = "iOS no permite que una app active su propio filtro de mensajes, así que hay que hacerlo una vez en la app Ajustes.";
+"HELP_OPEN_SETTINGS" = "Abrir la app Ajustes";
 "HELP_SHOW_WALKTHROUGH" = "Ver los pasos";
 "HELP_SUPPORT_SECTION" = "Soporte";
 "HELP_SUPPORT_FOOTER" = "Preguntas, errores y sugerencias llegan directamente al desarrollador.";
@@ -209,7 +209,7 @@
 "PRIVACY_USAGE_BODY" = "Comparte un uso anónimo — qué funciones usas, cuántas reglas tienes y las reglas que creas — para saber qué construir a continuación. Nunca tus mensajes.";
 "PRIVACY_ACCEPT" = "Compartir uso anónimo";
 "PRIVACY_DECLINE" = "No compartir";
-"PRIVACY_CHANGE_ANYTIME" = "Puedes cambiarlo cuando quieras en Ajustes.";
+"PRIVACY_CHANGE_ANYTIME" = "Puedes cambiarlo cuando quieras en los ajustes de Bouncer.";
 "HELP_PRIVACY_SECTION" = "Privacidad";
 "HELP_ANALYTICS_TOGGLE" = "Compartir uso anónimo";
 "HELP_ANALYTICS_FOOTER" = "Cuenta qué funciones usas y cuántas reglas tienes, y envía las reglas que creas. Sin rastreo en otras apps y nunca tus mensajes.";
@@ -225,6 +225,8 @@
 "PLAN_SECTION" = "Plan";
 "PLAN_CURRENT" = "Plan actual";
 "PLAN_NAME_FREE" = "Gratis";
+"PLAN_CHECKING" = "Comprobando…";
+"PLAN_CHECKING_FOOTER" = "Bouncer está confirmando tus compras con el App Store. Mientras tanto, no hay ningún límite.";
 "PLAN_NAME_UNLIMITED" = "Bouncer Ilimitado";
 "PLAN_UPGRADE" = "Obtener Bouncer Ilimitado";
 "PLAN_MANAGE" = "Gestionar suscripción";
@@ -232,16 +234,19 @@
 "PLAN_USAGE %lld %lld" = "%1$lld de %2$lld reglas gratuitas en uso";
 "PLAN_USAGE_OVER %lld %lld" = "%1$lld reglas. El plan gratuito incluye %2$lld.";
 "PLAN_METER_FOOTER %lld" = "El plan gratuito incluye %lld reglas. Bouncer Ilimitado elimina el límite.";
-"PLAN_FREE_FOOTER %lld" = "El plan gratuito incluye %lld reglas. Las reglas que ya tienes siempre siguen funcionando.";
+"PLAN_PAUSED_FOOTER %lld" = "Solo tus %lld reglas más antiguas están filtrando mensajes. El resto están en pausa hasta que te suscribas.";
+"RULE_PAUSED" = "En pausa";
+"PLAN_FREE_FOOTER %lld" = "El plan gratuito filtra con hasta %lld reglas. Las demás se conservan, en pausa, hasta que te suscribas.";
 "PLAN_SUBSCRIBER_FOOTER" = "Tienes reglas ilimitadas. Gracias por suscribirte.";
 "PLAN_LIFETIME_FOOTER" = "Las reglas ilimitadas están incluidas en tu compra original de Bouncer, para siempre. Gracias.";
+"PLAN_LIFETIME_SUBSCRIBED_FOOTER" = "Las reglas ilimitadas están incluidas en tu compra original de Bouncer, así que no necesitas tu suscripción a Bouncer Ilimitado. Puedes cancelarla en Gestionar suscripción.";
 "RESTORE_RESTORED" = "Tu compra se ha restaurado. Tienes reglas ilimitadas.";
 "RESTORE_NOTHING" = "No se encontró ninguna compra para esta cuenta de Apple.";
 "RESTORE_FAILED" = "Bouncer no pudo conectar con el App Store. Revisa tu conexión e inténtalo de nuevo.";
 
 /* Paywall */
-"PAYWALL_REASON_RULE_LIMIT %lld" = "Has usado las %lld reglas del plan gratuito. Suscríbete para añadir todas las que necesites.";
-"PAYWALL_REASON_IMPORT_LIMIT %lld" = "Esta lista supera las %lld reglas del plan gratuito. Suscríbete para importarla completa.";
+"PAYWALL_REASON_RULE_LIMIT %lld" = "Has llegado al límite de %lld reglas del plan gratuito. Suscríbete para añadir todas las que necesites.";
+"PAYWALL_REASON_IMPORT_LIMIT %lld" = "No caben todas estas reglas en el plan gratuito, que incluye %lld. Suscríbete para importar la lista completa.";
 "PAYWALL_REASON_DEFAULT %lld" = "El plan gratuito incluye %lld reglas. Suscríbete para añadir todas las que necesites.";
 "PAYWALL_BENEFIT_RULES_TITLE" = "Reglas ilimitadas";
 "PAYWALL_BENEFIT_RULES_BODY" = "Bloquea, permite y ordena todas las palabras y remitentes que quieras.";

@@ -14,6 +14,7 @@ final class PurchaseFlowTests: XCTestCase {
     private var provider: FakeEntitlementProvider!
     private var rules: InMemoryFilterStore!
     private var settings: AppSettingsDefaults!
+    private var quotaStore: RuleQuotaStore!
     private var spy: SpyAnalyticsTracker!
 
     override func setUp() {
@@ -22,11 +23,12 @@ final class PurchaseFlowTests: XCTestCase {
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         settings = AppSettingsDefaults(userDefaults: defaults)
+        quotaStore = RuleQuotaStore(userDefaults: defaults)
         provider = FakeEntitlementProvider()
         spy = SpyAnalyticsTracker()
     }
 
-    private func makeStore(_ entitlement: Entitlement, ruleCount: Int) -> AppStore {
+    private func makeStore(_ entitlement: Entitlement, ruleCount: Int, confirmed: Bool = true) -> AppStore {
         let existing = (0..<ruleCount).map { rule("existing \($0)") }
         rules = InMemoryFilterStore(filters: existing)
         let launch = AnalyticsLaunchContext(
@@ -35,12 +37,13 @@ final class PurchaseFlowTests: XCTestCase {
         return AppStore(
             initialState: AppState(settings: SettingsState(hasLaunchedApp: true, analyticsConsent: .granted),
                                    filters: FilterState(filters: existing),
-                                   purchases: PurchaseState(entitlement: entitlement)),
+                                   purchases: PurchaseState(entitlement: entitlement, planConfirmed: confirmed)),
             reducer: appReducer,
+            // Same order as `BouncerApp`.
             middlewares: [
-                ruleLimitMiddleware(),
                 analyticsMiddleware(tracker: spy, launch: launch, now: { Date(timeIntervalSince1970: 0) }),
-                purchaseMiddleware(provider: provider, appSettings: settings),
+                ruleLimitMiddleware(),
+                purchaseMiddleware(provider: provider, appSettings: settings, quotaStore: quotaStore),
                 filterMiddleware(filterStore: rules, analyticsService: SilentAnalyticsService()),
             ])
     }
@@ -81,6 +84,25 @@ final class PurchaseFlowTests: XCTestCase {
         XCTAssertEqual(rules.filters.count, 5)
         XCTAssertFalse(rules.filters.contains { $0.phrase == "sixth" })
         XCTAssertEqual(store.state.purchases.paywall, .ruleLimit)
+    }
+
+    func testABlockedRuleIsReportedAsThePaywallItRaised() {
+        let store = makeStore(.free, ruleCount: 5)
+
+        store.dispatch(.filter(action: .add(filter: rule("sixth"))))
+        settle()
+
+        XCTAssertEqual(spy.events(named: "paywall_shown"), [.paywallShown(trigger: .ruleLimit, ruleCount: 5)])
+    }
+
+    func testABlockedImportIsReportedAsThePaywallItRaised() {
+        let store = makeStore(.free, ruleCount: 4)
+
+        store.dispatch(.filter(action: .addMany(filters: [rule("a"), rule("b")])))
+        settle()
+
+        XCTAssertEqual(spy.events(named: "paywall_shown"), [.paywallShown(trigger: .importLimit, ruleCount: 4)])
+        XCTAssertTrue(spy.events(named: "rules_imported").isEmpty)
     }
 
     func testARuleThatWasNotSavedIsNotReportedAsCreated() {
@@ -228,6 +250,205 @@ final class PurchaseFlowTests: XCTestCase {
         XCTAssertEqual(settings.entitlement, .lifetime)
     }
 
+    func testCustomerWhoPaidForTheAppAndAlsoSubscribedCanStillFindTheSubscription() {
+        let store = makeStore(.free, ruleCount: 5)
+        store.dispatch(.purchases(action: .observe))
+
+        provider.current.send(StoreRecord(paidForApp: true, subscribed: true))
+        settle()
+
+        XCTAssertEqual(store.state.purchases.entitlement, .lifetime)
+        XCTAssertTrue(store.state.purchases.hasSubscription)
+    }
+
+    func testCancellingTheSubscriptionIsReflected() {
+        let store = makeStore(.lifetime, ruleCount: 5)
+        store.dispatch(.purchases(action: .observe))
+        provider.current.send(StoreRecord(paidForApp: true, subscribed: true))
+        settle()
+
+        provider.current.send(StoreRecord(paidForApp: true, subscribed: false))
+        settle()
+
+        XCTAssertFalse(store.state.purchases.hasSubscription)
+        XCTAssertEqual(store.state.purchases.entitlement, .lifetime)
+    }
+
+    func testAnUnreadableDownloadRecordStillUnlocksASubscriber() {
+        let store = makeStore(.free, ruleCount: 5)
+        store.dispatch(.purchases(action: .observe))
+
+        provider.current.send(StoreRecord(paidForApp: nil, subscribed: true))
+        settle()
+
+        XCTAssertEqual(store.state.purchases.entitlement, .subscriber)
+    }
+
+    // MARK: - Pausing rules the plan doesn't cover
+
+    func testALapsedSubscriptionPausesEveryRuleAfterTheOldestFive() {
+        let store = makeStore(.subscriber, ruleCount: 7)
+        store.dispatch(.purchases(action: .observe))
+
+        provider.current.send(.free)
+        settle()
+
+        let newest = Set(store.state.filters.filters.suffix(2).map(\.id))
+        XCTAssertEqual(store.state.pausedRuleIDs, newest)
+        XCTAssertEqual(quotaStore.quota, RuleQuota(limit: 5, unlimitedUntil: nil))
+    }
+
+    func testSubscribingAgainResumesEveryRule() {
+        let store = makeStore(.free, ruleCount: 7)
+        store.dispatch(.purchases(action: .observe))
+
+        provider.current.send(.subscriber)
+        settle()
+
+        XCTAssertTrue(store.state.pausedRuleIDs.isEmpty)
+        XCTAssertEqual(quotaStore.quota, .unlimited)
+    }
+
+    func testACancelledSubscriptionKeepsEveryRuleUntilItRunsOut() {
+        let ends = Date(timeIntervalSince1970: 1_900_000_000)
+        let store = makeStore(.free, ruleCount: 7)
+        store.dispatch(.purchases(action: .observe))
+
+        provider.current.send(StoreRecord(paidForApp: false, subscribed: true, subscriptionEnds: ends))
+        settle()
+
+        XCTAssertTrue(store.state.pausedRuleIDs.isEmpty)
+        XCTAssertEqual(quotaStore.quota, RuleQuota(limit: 5, unlimitedUntil: ends))
+    }
+
+    func testACustomerWhoPaidForTheAppNeverHasRulesPaused() {
+        let store = makeStore(.lifetime, ruleCount: 9)
+        store.dispatch(.purchases(action: .observe))
+
+        provider.current.send(StoreRecord(paidForApp: nil, subscribed: false))
+        settle()
+
+        XCTAssertTrue(store.state.pausedRuleIDs.isEmpty)
+        XCTAssertEqual(quotaStore.quota, .unlimited)
+    }
+
+    func testAFreeUserWithinTheLimitHasNothingPaused() {
+        let store = makeStore(.free, ruleCount: 5)
+        XCTAssertTrue(store.state.pausedRuleIDs.isEmpty)
+    }
+
+    func testDeletingAnOldRuleResumesTheNextOne() {
+        let store = makeStore(.free, ruleCount: 6)
+        let sixth = store.state.filters.filters[5].id
+        XCTAssertEqual(store.state.pausedRuleIDs, [sixth])
+
+        store.dispatch(.filter(action: .delete(uuid: store.state.filters.filters[0].id)))
+        settle()
+
+        XCTAssertTrue(store.state.pausedRuleIDs.isEmpty)
+    }
+
+    // MARK: - Before the App Store has answered
+
+    func testNoRuleIsPausedBeforeTheAppStoreHasAnswered() {
+        let store = makeStore(.free, ruleCount: 9, confirmed: false)
+        XCTAssertTrue(store.state.pausedRuleIDs.isEmpty)
+        XCTAssertEqual(store.state.ruleQuota, .unlimited)
+    }
+
+    func testRulesCanBeAddedBeforeTheAppStoreHasAnswered() {
+        let store = makeStore(.free, ruleCount: 5, confirmed: false)
+
+        store.dispatch(.filter(action: .add(filter: rule("sixth"))))
+        settle()
+
+        XCTAssertEqual(rules.filters.count, 6)
+        XCTAssertNil(store.state.purchases.paywall)
+    }
+
+    func testAnUnreadableDownloadRecordIsNotAnAnswer() {
+        let store = makeStore(.free, ruleCount: 9, confirmed: false)
+        // The only answer, not one following the fake's initial "free".
+        provider.current.send(StoreRecord(paidForApp: nil, subscribed: false))
+
+        store.dispatch(.purchases(action: .observe))
+        settle()
+
+        XCTAssertTrue(store.state.pausedRuleIDs.isEmpty)
+        XCTAssertEqual(quotaStore.quota, .unlimited)
+    }
+
+    func testTheFirstRealAnswerAppliesTheFreePlanAndIsRemembered() {
+        let store = makeStore(.free, ruleCount: 9, confirmed: false)
+        store.dispatch(.purchases(action: .observe))
+
+        provider.current.send(.free)
+        settle()
+
+        XCTAssertEqual(store.state.pausedRuleIDs.count, 4)
+        XCTAssertEqual(quotaStore.quota, RuleQuota(limit: 5, unlimitedUntil: nil))
+        XCTAssertTrue(settings.planConfirmed)
+        XCTAssertTrue(PurchaseState(store: settings).planConfirmed)
+    }
+
+    func testTheOldestRulesKeepFilteringWhateverTheirName() {
+        let base = Date(timeIntervalSince1970: 1_800_000_000)
+        // Stored alphabetically, as the rules file keeps them.
+        let named = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot"]
+        let created = [5, 4, 3, 2, 1, 0]   // "foxtrot" is the oldest
+        let filters = zip(named, created).map { name, age in
+            Filter(id: UUID(), phrase: name, action: .junk, createdAt: base.addingTimeInterval(TimeInterval(age)))
+        }
+        let state = AppState(settings: SettingsState(),
+                             filters: FilterState(filters: filters),
+                             purchases: PurchaseState(entitlement: .free, planConfirmed: true))
+
+        XCTAssertEqual(state.pausedRuleIDs, [filters[0].id])
+    }
+
+    func testThePaywallIsNotOfferedBeforeTheAppStoreHasAnswered() {
+        let store = makeStore(.free, ruleCount: 2, confirmed: false)
+
+        store.dispatch(.purchases(action: .showPaywall(.settings)))
+
+        XCTAssertNil(store.state.purchases.paywall)
+    }
+
+    func testOnceACancelledSubscriptionHasRunOutTheAppShowsWhatTheFilterPaused() {
+        let ended = Date(timeIntervalSinceNow: -60)
+        let store = makeStore(.free, ruleCount: 7)
+        store.dispatch(.purchases(action: .observe))
+
+        provider.current.send(StoreRecord(paidForApp: false, subscribed: true, subscriptionEnds: ended))
+        settle()
+
+        let newest = Set(store.state.filters.filters.suffix(2).map(\.id))
+        XCTAssertEqual(store.state.pausedRuleIDs, newest)
+    }
+
+    // MARK: - Restore reporting
+
+    func testARestoreRemembersWhichScreenStartedIt() {
+        let store = makeStore(.free, ruleCount: 0)
+
+        store.dispatch(.purchases(action: .restore(from: .paywall)))
+
+        XCTAssertEqual(store.state.purchases.restoreSource, .paywall)
+    }
+
+    func testAnAbandonedRestoreStillAppliesItsAnswerButReportsNothing() {
+        let store = makeStore(.free, ruleCount: 5)
+        store.dispatch(.purchases(action: .restore(from: .paywall)))
+        store.dispatch(.purchases(action: .clearRestoreStatus))
+
+        provider.finishRestore(.success(.subscriber))
+        settle()
+
+        XCTAssertEqual(store.state.purchases.entitlement, .subscriber)
+        XCTAssertEqual(store.state.purchases.restore, .idle)
+        XCTAssertNil(store.state.purchases.restoreSource)
+    }
+
     func testTheRememberedPlanSeedsTheNextLaunch() {
         settings.entitlement = .subscriber
         XCTAssertEqual(PurchaseState(store: settings).entitlement, .subscriber)
@@ -269,7 +490,7 @@ final class PurchaseFlowTests: XCTestCase {
     func testRestoreIsInProgressUntilTheAppStoreAnswers() {
         let store = makeStore(.free, ruleCount: 0)
 
-        store.dispatch(.purchases(action: .restore))
+        store.dispatch(.purchases(action: .restore(from: .settings)))
         settle()
 
         XCTAssertEqual(store.state.purchases.restore, .inProgress)
@@ -277,7 +498,7 @@ final class PurchaseFlowTests: XCTestCase {
 
     func testRestoreThatFindsASubscriptionUnlocksIt() {
         let store = makeStore(.free, ruleCount: 5)
-        store.dispatch(.purchases(action: .restore))
+        store.dispatch(.purchases(action: .restore(from: .settings)))
 
         provider.finishRestore(.success(.subscriber))
         settle()
@@ -289,7 +510,7 @@ final class PurchaseFlowTests: XCTestCase {
 
     func testRestoreThatFindsNothingSaysSo() {
         let store = makeStore(.free, ruleCount: 5)
-        store.dispatch(.purchases(action: .restore))
+        store.dispatch(.purchases(action: .restore(from: .settings)))
 
         provider.finishRestore(.success(.free))
         settle()
@@ -300,7 +521,7 @@ final class PurchaseFlowTests: XCTestCase {
 
     func testRestoreThatCannotReachTheAppStoreFailsAndChangesNothing() {
         let store = makeStore(.subscriber, ruleCount: 5)
-        store.dispatch(.purchases(action: .restore))
+        store.dispatch(.purchases(action: .restore(from: .settings)))
 
         provider.finishRestore(.failure(.storeUnavailable))
         settle()
@@ -311,7 +532,7 @@ final class PurchaseFlowTests: XCTestCase {
 
     func testBackingOutOfARestoreIsNotReportedAsAFailure() {
         let store = makeStore(.free, ruleCount: 0)
-        store.dispatch(.purchases(action: .restore))
+        store.dispatch(.purchases(action: .restore(from: .settings)))
 
         provider.finishRestore(.failure(.cancelled))
         settle()
@@ -321,7 +542,7 @@ final class PurchaseFlowTests: XCTestCase {
 
     func testTheRestoreResultCanBeAcknowledged() {
         let store = makeStore(.free, ruleCount: 0)
-        store.dispatch(.purchases(action: .restore))
+        store.dispatch(.purchases(action: .restore(from: .settings)))
         provider.finishRestore(.success(.free))
         settle()
 
@@ -333,26 +554,33 @@ final class PurchaseFlowTests: XCTestCase {
 
 // MARK: - Doubles
 
+/// The answers the App Store can give, by the plan they grant.
+extension StoreRecord {
+    static let free = StoreRecord(paidForApp: false, subscribed: false)
+    static let subscriber = StoreRecord(paidForApp: false, subscribed: true)
+    static let lifetime = StoreRecord(paidForApp: true, subscribed: false)
+}
+
 /// Stands in for the App Store.
 private final class FakeEntitlementProvider: EntitlementProviding {
-    let current = CurrentValueSubject<Entitlement, Never>(.free)
-    private var pendingRestores: [PassthroughSubject<Entitlement, PurchaseError>] = []
+    let current = CurrentValueSubject<StoreRecord, Never>(.free)
+    private var pendingRestores: [PassthroughSubject<StoreRecord, PurchaseError>] = []
 
-    func entitlements() -> AnyPublisher<Entitlement, Never> {
+    func records() -> AnyPublisher<StoreRecord, Never> {
         current.eraseToAnyPublisher()
     }
 
-    func restore() -> AnyPublisher<Entitlement, PurchaseError> {
-        let pending = PassthroughSubject<Entitlement, PurchaseError>()
+    func restore() -> AnyPublisher<StoreRecord, PurchaseError> {
+        let pending = PassthroughSubject<StoreRecord, PurchaseError>()
         pendingRestores.append(pending)
         return pending.eraseToAnyPublisher()
     }
 
-    func finishRestore(_ result: Result<Entitlement, PurchaseError>) {
+    func finishRestore(_ result: Result<StoreRecord, PurchaseError>) {
         for pending in pendingRestores {
             switch result {
-            case .success(let entitlement):
-                pending.send(entitlement)
+            case .success(let record):
+                pending.send(record)
                 pending.send(completion: .finished)
             case .failure(let error):
                 pending.send(completion: .failure(error))

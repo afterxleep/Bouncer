@@ -49,10 +49,12 @@ struct SettingsView: View {
         } message: {
             Text("NO_EMAIL_CONFIGURED")
         }
-        .alert("PLAN_RESTORE", isPresented: restoreResultIsShown, presenting: restoreMessage) { _ in
-            Button("OK", role: .cancel) { }
-        } message: { message in
-            Text(message)
+        // Not while the paywall covers this screen.
+        .reportsRestoreResult(from: .settings, when: store.state.purchases.paywall == nil)
+        .onDisappear {
+            if store.state.purchases.restoreSource == .settings {
+                store.dispatch(.purchases(action: .clearRestoreStatus))
+            }
         }
         .manageSubscriptionsSheet(isPresented: $isManagingSubscription)
         .presentsPaywall(for: .settings)
@@ -65,74 +67,74 @@ private extension SettingsView {
 
     var purchases: PurchaseState { store.state.purchases }
 
+    /// The App Store hasn't answered yet, so the plan isn't known.
+    var isChecking: Bool {
+        !purchases.planConfirmed && !purchases.entitlement.hasUnlimitedRules
+    }
+
     var planSection: some View {
         Section {
             LabeledContent("PLAN_CURRENT") {
-                Text(purchases.entitlement.hasUnlimitedRules ? "PLAN_NAME_UNLIMITED" : "PLAN_NAME_FREE")
+                if isChecking {
+                    Text("PLAN_CHECKING")
+                } else {
+                    Text(purchases.entitlement.hasUnlimitedRules ? "PLAN_NAME_UNLIMITED" : "PLAN_NAME_FREE")
+                }
             }
             .accessibilityIdentifier("plan.current")
 
-            switch purchases.entitlement {
-            case .free:
-                Button("PLAN_UPGRADE") {
-                    store.dispatch(.purchases(action: .showPaywall(.settings)))
-                }
-                .accessibilityIdentifier("plan.upgrade")
+            if isChecking {
                 restoreButton
-            case .subscriber:
-                Button("PLAN_MANAGE") { isManagingSubscription = true }
-                    .accessibilityIdentifier("plan.manage")
-            case .lifetime:
-                EmptyView()
+            } else {
+                planActions
             }
         } header: {
             Text("PLAN_SECTION")
         } footer: {
-            switch purchases.entitlement {
-            case .free:
-                Text("PLAN_FREE_FOOTER \(PurchaseConfiguration.freeRuleLimit)")
-            case .subscriber:
-                Text("PLAN_SUBSCRIBER_FOOTER")
-            case .lifetime:
+            if isChecking {
+                Text("PLAN_CHECKING_FOOTER")
+            } else {
+                planFooter
+            }
+        }
+    }
+
+    @ViewBuilder var planActions: some View {
+        switch purchases.entitlement {
+        case .free:
+            Button("PLAN_UPGRADE") {
+                store.dispatch(.purchases(action: .showPaywall(.settings)))
+            }
+            .accessibilityIdentifier("plan.upgrade")
+            restoreButton
+        case .subscriber, .lifetime:
+            if purchases.hasSubscription {
+                Button("PLAN_MANAGE") { isManagingSubscription = true }
+                    .accessibilityIdentifier("plan.manage")
+            }
+        }
+    }
+
+    @ViewBuilder var planFooter: some View {
+        switch purchases.entitlement {
+        case .free:
+            Text("PLAN_FREE_FOOTER \(PurchaseConfiguration.freeRuleLimit)")
+        case .subscriber:
+            Text("PLAN_SUBSCRIBER_FOOTER")
+        case .lifetime:
+            if purchases.hasSubscription {
+                Text("PLAN_LIFETIME_SUBSCRIBED_FOOTER")
+            } else {
                 Text("PLAN_LIFETIME_FOOTER")
             }
         }
     }
 
     var restoreButton: some View {
-        Button {
-            store.dispatch(.purchases(action: .restore))
-        } label: {
-            HStack {
-                Text("PLAN_RESTORE")
-                Spacer()
-                if purchases.restore == .inProgress {
-                    ProgressView()
-                }
-            }
-        }
-        .disabled(purchases.restore == .inProgress)
-        .accessibilityIdentifier("plan.restore")
+        RestorePurchasesButton(source: .settings)
+            .accessibilityIdentifier("plan.restore")
     }
 
-    /// Present while a restore has an outcome to report.
-    var restoreMessage: LocalizedStringKey? {
-        switch purchases.restore {
-        case .restored: return "RESTORE_RESTORED"
-        case .nothingToRestore: return "RESTORE_NOTHING"
-        case .failed: return "RESTORE_FAILED"
-        case .idle, .inProgress: return nil
-        }
-    }
-
-    var restoreResultIsShown: Binding<Bool> {
-        Binding(
-            get: { restoreMessage != nil },
-            set: { isShown in
-                if !isShown { store.dispatch(.purchases(action: .clearRestoreStatus)) }
-            }
-        )
-    }
 }
 
 // MARK: - Sections

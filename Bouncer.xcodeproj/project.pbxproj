@@ -7,6 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BC5CD2F1A6303F8755767CEC /* DownloadLookupFailureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE9462120D09328913F0664 /* DownloadLookupFailureTests.swift */; };
+		BCD10420088F119C1FAF6EB6 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BCEE7150DE6E0B0FB90D0C98 /* PrivacyInfo.xcprivacy */; };
+		BCAC11E5935E6F078281C226 /* RuleQuotaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC3F36CBF94F20F165B5FE42 /* RuleQuotaTests.swift */; };
+		BC2268E2DECCB0CCAB737D1A /* RuleQuota.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC05857D368DB5D11162BA19 /* RuleQuota.swift */; };
+		BCEAB5A2DAD0AA37C23CFD76 /* RuleQuota.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC05857D368DB5D11162BA19 /* RuleQuota.swift */; };
+		BC53607D7B2E4835683F4D11 /* EditorDestinationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC26388FE6D90ACF7BEFF370 /* EditorDestinationTests.swift */; };
+		BCF407D5BB492E2443358B1E /* LatestOnlyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE231963265BE42DF36BDCD /* LatestOnlyTests.swift */; };
+		BCE1A9EE5219EFB6AE55ADBA /* LatestOnly.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFB919B0A437DC805EE7031 /* LatestOnly.swift */; };
 		BC64214096461C914542361F /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCABFF679FDD9E4656436EE9 /* PaywallView.swift */; };
 		BCD0730AB658CEA0292CABE7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC3A0FACFE949E244F9B2FC6 /* SettingsView.swift */; };
 		BC06504FACF422EE69DB2BA5 /* Bouncer.storekit in Resources */ = {isa = PBXBuildFile; fileRef = BCAF381D13D49DE731A4EE82 /* Bouncer.storekit */; };
@@ -156,6 +164,13 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		BCE9462120D09328913F0664 /* DownloadLookupFailureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadLookupFailureTests.swift; sourceTree = "<group>"; };
+		BCEE7150DE6E0B0FB90D0C98 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		BC3F36CBF94F20F165B5FE42 /* RuleQuotaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleQuotaTests.swift; sourceTree = "<group>"; };
+		BC05857D368DB5D11162BA19 /* RuleQuota.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuleQuota.swift; sourceTree = "<group>"; };
+		BC26388FE6D90ACF7BEFF370 /* EditorDestinationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorDestinationTests.swift; sourceTree = "<group>"; };
+		BCE231963265BE42DF36BDCD /* LatestOnlyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatestOnlyTests.swift; sourceTree = "<group>"; };
+		BCFB919B0A437DC805EE7031 /* LatestOnly.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LatestOnly.swift; sourceTree = "<group>"; };
 		BCABFF679FDD9E4656436EE9 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
 		BC3A0FACFE949E244F9B2FC6 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		BCAF381D13D49DE731A4EE82 /* Bouncer.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Bouncer.storekit; sourceTree = "<group>"; };
@@ -318,6 +333,8 @@
 		BC01F511167C58B6307CFCFA /* Purchases */ = {
 			isa = PBXGroup;
 			children = (
+				BC05857D368DB5D11162BA19 /* RuleQuota.swift */,
+				BCFB919B0A437DC805EE7031 /* LatestOnly.swift */,
 				BC914BA5194B763F9477B7B3 /* StoreKitEntitlementProvider.swift */,
 				BCED1FBCBA324975791A7C81 /* EntitlementProvider.swift */,
 				BCDDE6A8B5FD2B45E319B7AC /* Entitlement.swift */,
@@ -422,6 +439,10 @@
 		D617B44824EB199B009E0D40 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				BCE9462120D09328913F0664 /* DownloadLookupFailureTests.swift */,
+				BC3F36CBF94F20F165B5FE42 /* RuleQuotaTests.swift */,
+				BC26388FE6D90ACF7BEFF370 /* EditorDestinationTests.swift */,
+				BCE231963265BE42DF36BDCD /* LatestOnlyTests.swift */,
 				BC3B019C0ABCDB13EA75DE17 /* StoreKitEntitlementProviderTests.swift */,
 				BCA53E03EE3CC6277DD5BB58 /* PurchaseFlowTests.swift */,
 				BCA43DC13E4063FB6DF30F11 /* LegacyPurchasePolicyTests.swift */,
@@ -448,6 +469,7 @@
 		D6233A7024A650B700B37A6A /* SMSFilter */ = {
 			isa = PBXGroup;
 			children = (
+				BCEE7150DE6E0B0FB90D0C98 /* PrivacyInfo.xcprivacy */,
 				D6233A8624A655BF00B37A6A /* SMSFilter.entitlements */,
 				D6233A7124A650B700B37A6A /* MessageFilterExtension.swift */,
 				D6233A7324A650B700B37A6A /* Info.plist */,
@@ -810,6 +832,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BCD10420088F119C1FAF6EB6 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -842,6 +865,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC2268E2DECCB0CCAB737D1A /* RuleQuota.swift in Sources */,
 				AA0500000000000000000003 /* RuleActivityStore.swift in Sources */,
 				D6233A8324A653F200B37A6A /* FilterStoreFile.swift in Sources */,
 				D6EA9A8524AD2319000135E7 /* FilterStore.swift in Sources */,
@@ -859,6 +883,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BCEAB5A2DAD0AA37C23CFD76 /* RuleQuota.swift in Sources */,
+				BCE1A9EE5219EFB6AE55ADBA /* LatestOnly.swift in Sources */,
 				BC64214096461C914542361F /* PaywallView.swift in Sources */,
 				BCD0730AB658CEA0292CABE7 /* SettingsView.swift in Sources */,
 				BCC2D4DAD854946FD6F6527A /* StoreKitEntitlementProvider.swift in Sources */,
@@ -931,6 +957,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BC5CD2F1A6303F8755767CEC /* DownloadLookupFailureTests.swift in Sources */,
+				BCAC11E5935E6F078281C226 /* RuleQuotaTests.swift in Sources */,
+				BC53607D7B2E4835683F4D11 /* EditorDestinationTests.swift in Sources */,
+				BCF407D5BB492E2443358B1E /* LatestOnlyTests.swift in Sources */,
 				BCCF88B5DA1F77617EB47764 /* StoreKitEntitlementProviderTests.swift in Sources */,
 				BCB2706FD2800A0B8C19952E /* PurchaseFlowTests.swift in Sources */,
 				BC4AFFD1162474BBAF14BAFF /* LegacyPurchasePolicyTests.swift in Sources */,
@@ -992,7 +1022,7 @@
 				CODE_SIGN_ENTITLEMENTS = SMSFilter/SMSFilter.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1507;
+				CURRENT_PROJECT_VERSION = 1570;
 				DEVELOPMENT_TEAM = J9F8F3PWTV;
 				INFOPLIST_FILE = SMSFilter/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
@@ -1001,7 +1031,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.9.1;
+				MARKETING_VERSION = 3.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.banshai.bouncer.smsfilter;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1021,7 +1051,7 @@
 				CODE_SIGN_ENTITLEMENTS = SMSFilter/SMSFilter.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1507;
+				CURRENT_PROJECT_VERSION = 1570;
 				DEVELOPMENT_TEAM = J9F8F3PWTV;
 				INFOPLIST_FILE = SMSFilter/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
@@ -1030,7 +1060,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 2.9.1;
+				MARKETING_VERSION = 3.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.banshai.bouncer.smsfilter;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1180,7 +1210,7 @@
 				CODE_SIGN_ENTITLEMENTS = Bouncer/Bouncer.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1507;
+				CURRENT_PROJECT_VERSION = 1570;
 				DEVELOPMENT_ASSET_PATHS = "\"Bouncer/Preview Content\"";
 				DEVELOPMENT_TEAM = J9F8F3PWTV;
 				ENABLE_PREVIEWS = YES;
@@ -1192,7 +1222,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.9.1;
+				MARKETING_VERSION = 3.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.banshai.bouncer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1215,7 +1245,7 @@
 				CODE_SIGN_ENTITLEMENTS = Bouncer/Bouncer.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1507;
+				CURRENT_PROJECT_VERSION = 1570;
 				DEVELOPMENT_ASSET_PATHS = "\"Bouncer/Preview Content\"";
 				DEVELOPMENT_TEAM = J9F8F3PWTV;
 				ENABLE_PREVIEWS = YES;
@@ -1227,7 +1257,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.9.1;
+				MARKETING_VERSION = 3.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.banshai.bouncer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

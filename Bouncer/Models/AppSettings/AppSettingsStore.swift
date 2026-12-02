@@ -12,6 +12,7 @@ enum AppSettingsKeys: String {
     case databaseVersion
     case analyticsConsent
     case entitlement
+    case planConfirmed
 }
 
 protocol AppSettingsStore {
@@ -22,4 +23,5 @@ protocol AppSettingsStore {
     var databaseVersion: Int { get set }
     var analyticsConsent: AnalyticsConsent { get set }
     var entitlement: Entitlement { get set }
+    var planConfirmed: Bool { get set }
 }

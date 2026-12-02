@@ -182,6 +182,18 @@ final class FilterListFlowTests: XCTestCase {
         XCTAssertEqual(decoded, original)
     }
 
+    func testCreationDateSurvivesAJsonRoundTrip() throws {
+        let original = Filter(id: UUID(), phrase: "spam", action: .junk,
+                              createdAt: Date(timeIntervalSince1970: 1_800_000_000))
+        let decoded = try JSONDecoder().decode(Filter.self, from: JSONEncoder().encode(original))
+        XCTAssertEqual(decoded.createdAt, original.createdAt)
+    }
+
+    func testARuleSavedBeforeCreationDatesDecodesWithoutOne() throws {
+        let json = #"{"id":"6B0C6E2B-6E59-4D0B-9E43-8F6C1B6E0A11","type":"any","phrase":"spam","action":"junk"}"#
+        XCTAssertNil(try JSONDecoder().decode(Filter.self, from: Data(json.utf8)).createdAt)
+    }
+
     func testDecodingMalformedJsonThrows() {
         let data = Data("{ not a filter list }".utf8)
         XCTAssertThrowsError(try JSONDecoder().decode([Filter].self, from: data))
@@ -212,8 +224,27 @@ final class FilterListFlowTests: XCTestCase {
 final class RuleListContrastTests: XCTestCase {
     private let light = UITraitCollection(userInterfaceStyle: .light)
 
+    private let dark = UITraitCollection(userInterfaceStyle: .dark)
+
+    /// Filled buttons draw white text on the tint. Semibold labels need 3:1.
+    func testWhiteButtonTextIsReadableOnTheTintInBothAppearances() {
+        for traits in [light, dark] {
+            XCTAssertGreaterThanOrEqual(contrast(.white, on: Brand.tint, traits: traits), 3,
+                                        "white on the tint, \(traits.userInterfaceStyle == .dark ? "dark" : "light")")
+        }
+    }
+
+    /// Links and tinted rows put the tint itself on the grouped surfaces.
+    func testTintedTextIsReadableOnDarkSurfaces() {
+        for surface in [Color(.systemGroupedBackground), Color(.secondarySystemGroupedBackground)] {
+            XCTAssertGreaterThanOrEqual(contrast(Brand.tint, on: surface, traits: dark), 4.5)
+        }
+    }
+
     func testLightListTextHasReadableContrastAcrossStageAndCards() {
-        let surfaces = ["top": Stage.top, "bottom": Stage.bottom, "card": Stage.card]
+        let surfaces = ["canvas": Color(.systemGroupedBackground),
+                        "row": Color(.secondarySystemGroupedBackground),
+                        "sheet": Color(.systemBackground)]
         let labels = ["secondary": Stage.secondary, "tertiary": Stage.tertiary]
 
         for (surfaceName, surface) in surfaces {
@@ -237,15 +268,17 @@ final class RuleListContrastTests: XCTestCase {
 
         for (name, tint) in categoryTints {
             XCTAssertGreaterThanOrEqual(
-                contrast(tint, on: Stage.card), 4.5,
+                contrast(tint, on: Color(.secondarySystemGroupedBackground)), 4.5,
                 "\(name) label must remain readable on a rule card"
             )
         }
     }
 
-    private func contrast(_ foreground: Color, on background: Color) -> CGFloat {
-        let front = rgba(UIColor(foreground).resolvedColor(with: light))
-        let back = rgba(UIColor(background).resolvedColor(with: light))
+    private func contrast(_ foreground: Color, on background: Color,
+                          traits: UITraitCollection? = nil) -> CGFloat {
+        let traits = traits ?? light
+        let front = rgba(UIColor(foreground).resolvedColor(with: traits))
+        let back = rgba(UIColor(background).resolvedColor(with: traits))
         let composed = zip(front.rgb, back.rgb).map { frontChannel, backChannel in
             frontChannel * front.alpha + backChannel * (1 - front.alpha)
         }

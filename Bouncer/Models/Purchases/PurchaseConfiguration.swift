@@ -11,9 +11,12 @@ enum PurchaseConfiguration {
     /// How many rules the free plan holds.
     static let freeRuleLimit = 5
 
-    /// Must match the auto-renewable subscription in App Store Connect and in
+    /// Must match the auto-renewable subscriptions in App Store Connect and in
     /// `Bouncer.storekit`.
     static let monthlyProductID = "com.banshai.bouncer.unlimited.monthly"
+    static let yearlyProductID = "com.banshai.bouncer.unlimited.yearly"
+    /// Every plan in the Bouncer Unlimited group, in the order the offer lists them.
+    static let subscriptionProductIDs = [yearlyProductID, monthlyProductID]
 
     /// The first build distributed for free. iOS reports the *build number* a
     /// customer originally downloaded, so anything below this was paid for.

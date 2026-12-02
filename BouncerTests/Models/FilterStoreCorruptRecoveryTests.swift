@@ -11,7 +11,10 @@ import Combine
 
 final class FilterStoreCorruptRecoveryTests: XCTestCase {
 
-    var filterStore = FilterStoreFile()
+    /// Never the shared file: on a device that is the customer's real rules.
+    let rulesURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("BouncerTests-\(UUID().uuidString).json")
+    lazy var filterStore = FilterStoreFile(fileURL: rulesURL)
     var cancellables = [AnyCancellable]()
 
     override func setUp() {
@@ -25,6 +28,7 @@ final class FilterStoreCorruptRecoveryTests: XCTestCase {
     }
 
     override func tearDown() {
+        try? FileManager.default.removeItem(at: rulesURL)
         _ = filterStore.reset()
         cancellables.removeAll()
         super.tearDown()
@@ -56,7 +60,7 @@ final class FilterStoreCorruptRecoveryTests: XCTestCase {
 
     /// The caller needs an error so the UI can report the unreadable file.
     func test_CorruptFileFirstLaunchStillReportsError() throws {
-        try Data("garbage".utf8).write(to: FilterStoreFile.fileURL!)
+        try Data("garbage".utf8).write(to: rulesURL)
 
         let first = awaitPublisher(filterStore.fetch())
         if case .failure(let error)? = first {
@@ -74,13 +78,13 @@ final class FilterStoreCorruptRecoveryTests: XCTestCase {
     /// The original bytes may be recoverable, so a failed read cannot reset them.
     func test_UnreadableFileIsNotReplacedByEmptyRules() throws {
         let original = Data("garbage".utf8)
-        let url = try XCTUnwrap(FilterStoreFile.fileURL)
+        let url = rulesURL
         try original.write(to: url)
 
         _ = awaitPublisher(filterStore.fetch())
 
         XCTAssertEqual(try Data(contentsOf: url), original)
-        let second = awaitPublisher(FilterStoreFile().fetch())
+        let second = awaitPublisher(FilterStoreFile(fileURL: rulesURL).fetch())
         if case .failure(.loadError)? = second {
             // Keep reporting the problem until the original data is recovered.
         } else {

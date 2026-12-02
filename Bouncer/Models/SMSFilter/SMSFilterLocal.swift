@@ -10,7 +10,7 @@ final class SMSOfflineFilter {
     var filters: [Filter] = []
     
     //MARK: - Initializer
-    init(filterStore: FilterStore = FilterStoreFile()) {
+    init(filterStore: FilterStore) {
         self.filterStore = filterStore
     }
     

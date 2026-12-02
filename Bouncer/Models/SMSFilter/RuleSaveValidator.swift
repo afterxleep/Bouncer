@@ -93,3 +93,28 @@ private extension FilterDestination {
         }
     }
 }
+
+extension Filter {
+
+    /// The one destination the rule editor offers for this rule.
+    ///
+    /// Rules from older versions and imported files can lack a sub-action or
+    /// carry a bare `.promotion`/`.transaction`, neither of which the editor
+    /// offers; those open as the closest choice that saves the same action.
+    var editorDestination: FilterDestination {
+        switch action {
+        case .allow: return .allow
+        case .junk, .none: return .junk
+        case .promotion:
+            return [.promotionOffers, .promotionCoupons].contains(subAction) ? subAction : .promotionOther
+        case .transaction:
+            let specific: [FilterDestination] = [.transactionOrder, .transactionFinance,
+                                                 .transactionReminders, .transactionHealth]
+            return specific.contains(subAction) ? subAction : .transactionOther
+        default:
+            // The action itself is a sub-category; nothing writes this, but
+            // the editor can show it as is.
+            return action
+        }
+    }
+}

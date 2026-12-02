@@ -20,10 +20,12 @@ import Combine
 
 final class MessageFilterEngineTests: XCTestCase {
 
-    /// The store-failure test writes garbage into the real app-group file,
-    /// which the app shares when tests run hosted on a simulator.
+    /// Never the shared file: on a device that is the customer's real rules.
+    private let rulesURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("BouncerTests-\(UUID().uuidString).json")
+
     override func tearDown() {
-        _ = FilterStoreFile().reset()
+        try? FileManager.default.removeItem(at: rulesURL)
         super.tearDown()
     }
 
@@ -101,8 +103,8 @@ final class MessageFilterEngineTests: XCTestCase {
     func test_StoreFailurePathFetchResolvesWithFailure() throws {
         // Write garbage so the in-store decode fails — the same condition
         // that drives the extension's failure branch.
-        try Data("not json".utf8).write(to: FilterStoreFile.fileURL!)
-        let store = FilterStoreFile()
+        try Data("not json".utf8).write(to: rulesURL)
+        let store = FilterStoreFile(fileURL: rulesURL)
         let publisher = store.fetch()
 
         let expectation = self.expectation(description: "fetch resolves on corrupt store")

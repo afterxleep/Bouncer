@@ -14,6 +14,9 @@ struct FilterDetailContainerView: View {
     
     var interactionType: InteractionType
     var filterId: UUID?
+    /// Kept as is when editing; decides which rules keep filtering on the
+    /// free plan.
+    var createdAt: Date?
     var selectedDestination: FilterDestination
     /// Lets the list jump to whichever lane the saved rule landed in.
     var onSave: ((FilterDestination) -> Void)?
@@ -42,6 +45,7 @@ struct FilterDetailContainerView: View {
             }
             // A swipe shouldn't silently throw away a rule being written.
             .interactiveDismissDisabled(interactionType == .add && !filterTerm.isBlank)
+            .presentsPaywall(for: .editorSave)
     }
 
     private var sheetErrorBinding: Binding<FilterError?> {
@@ -86,12 +90,12 @@ extension FilterDetailContainerView {
          onSave: ((FilterDestination) -> Void)? = nil) {
         self.interactionType = interactionType
         self.filterId = filter?.id
+        self.createdAt = filter?.createdAt
         self.selectedDestination = selectedDestination
         self.onSave = onSave
         self._filterType = .init(initialValue: filter?.type ?? .any)
         self._filterTerm = .init(initialValue: filter?.phrase ?? "")
-        let action = filter?.subAction != FilterDestination.none && filter?.subAction != nil ? filter?.subAction : selectedDestination
-        self._filterDestination = .init(initialValue: action ?? .junk)
+        self._filterDestination = .init(initialValue: filter?.editorDestination ?? selectedDestination)
         self._exactMatch = .init(initialValue: false)
         self._useRegex = .init(initialValue: filter?.useRegex ?? false)
         self._isCaseSensitive = .init(initialValue: filter?.caseSensitive ?? false)
@@ -119,6 +123,13 @@ extension FilterDetailContainerView {
             )
             switch outcome {
             case .accept:
+                // The plan can change while the editor is open; keep the draft
+                // and offer the subscription rather than dropping it.
+                if interactionType == .add,
+                   store.state.paywallTrigger(blocking: .filter(action: .add(filter: filterToSave))) != nil {
+                    store.dispatch(.purchases(action: .showPaywall(.editorSave)))
+                    return
+                }
                 saveFilter()
                 onSave?(filterDestination)
                 dismiss()
@@ -171,7 +182,8 @@ extension FilterDetailContainerView {
                             action: action,
                             subAction: subAction,
                             useRegex: useRegex,
-                            caseSensitive: isCaseSensitive)
+                            caseSensitive: isCaseSensitive,
+                            createdAt: interactionType == .add ? Date() : createdAt)
         return filter
     }
     

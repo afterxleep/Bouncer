@@ -21,14 +21,20 @@ final class FilterStoreFile: FilterStore {
     var filters: [Filter] = []
     var cancellables = [AnyCancellable]()
 
-    static var fileURL: URL? {
+    /// The rules file the app and the message filter share.
+    static var sharedFileURL: URL? {
         return FileManager.default
             .containerURL(forSecurityApplicationGroupIdentifier: Self.groupContainer)?
             .appendingPathComponent(Self.filterListFile)
     }
 
-    private var fileURL: URL? {
-        return Self.fileURL
+    /// Where this store reads and writes. The app and the filter pass
+    /// `sharedFileURL`; tests pass a file of their own, because the shared one
+    /// is the customer's real rule list on any device the tests run on.
+    let fileURL: URL?
+
+    init(fileURL: URL?) {
+        self.fileURL = fileURL
     }
 
     private func fileExists(url: URL) -> Bool {
@@ -164,19 +170,17 @@ extension FilterStoreFile {
                     }
                     var existingFilters: [Filter] = result
 
-                    let newFilters = filters.map { f in
-                        if existingFilters.contains(f) {
-                            return Filter(
-                                id: UUID(),
-                                phrase: f.phrase,
-                                type: f.type,
-                                action: f.action,
-                                subAction: f.subAction,
-                                useRegex: f.useRegex
-                            )
-                        } else {
-                            return f
-                        }
+                    // A rule whose id is already in the list comes back as a
+                    // copy with a new id; everything else about it is kept.
+                    // Matched by id, not equality: an import adds a date, and
+                    // two rules sharing an id would be deleted together.
+                    // The same goes for ids repeated within the file itself.
+                    var takenIDs = Set(existingFilters.map(\.id))
+                    let newFilters = filters.map { f -> Filter in
+                        var rule = f
+                        if takenIDs.contains(rule.id) { rule.id = UUID() }
+                        takenIDs.insert(rule.id)
+                        return rule
                     }
 
                     existingFilters.append(contentsOf: newFilters)

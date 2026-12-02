@@ -47,6 +47,11 @@ struct AppSettingsDefaults: AppSettingsStore {
         }
         set { updateDefaults(for: AppSettingsKeys.entitlement.rawValue, value: newValue.rawValue) }
     }
+
+    var planConfirmed: Bool {
+        get { value(for: AppSettingsKeys.planConfirmed.rawValue) ?? false }
+        set { updateDefaults(for: AppSettingsKeys.planConfirmed.rawValue, value: newValue) }
+    }
     
 }
 

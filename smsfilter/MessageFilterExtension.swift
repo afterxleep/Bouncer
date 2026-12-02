@@ -10,7 +10,7 @@ import Combine
 final class MessageFilterExtension: ILMessageFilterExtension {
 
     var filters = [Filter]()
-    var filterStore = FilterStoreFile()
+    var filterStore = FilterStoreFile(fileURL: FilterStoreFile.sharedFileURL)
     var cancellables = [AnyCancellable]()
 
     override init() {
@@ -52,7 +52,9 @@ extension MessageFilterExtension: ILMessageFilterQueryHandling {
                 completion(fallback)
                 return
             }
-            self.filters = loadedFilters
+            // Rules the plan doesn't cover are paused, not deleted.
+            let quota = RuleQuotaStore.shared?.quota ?? .unlimited
+            self.filters = quota.activeRules(loadedFilters, at: Date())
             self.respond(queryRequest: queryRequest, completion: completion)
         }
 

@@ -12,7 +12,10 @@ import Combine
 
 final class FilterStoreExtensionSafetyTests: XCTestCase {
 
-    var filterStore = FilterStoreFile()
+    /// Never the shared file: on a device that is the customer's real rules.
+    let rulesURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("BouncerTests-\(UUID().uuidString).json")
+    lazy var filterStore = FilterStoreFile(fileURL: rulesURL)
     var cancellables = [AnyCancellable]()
 
     override func setUp() {
@@ -26,6 +29,7 @@ final class FilterStoreExtensionSafetyTests: XCTestCase {
     }
 
     override func tearDown() {
+        try? FileManager.default.removeItem(at: rulesURL)
         _ = filterStore.reset()
         cancellables.removeAll()
         super.tearDown()
@@ -58,9 +62,7 @@ final class FilterStoreExtensionSafetyTests: XCTestCase {
     }
 
     private func quarantineFiles() -> [URL] {
-        guard let dir = FilterStoreFile.fileURL?.deletingLastPathComponent() else {
-            return []
-        }
+        let dir = rulesURL.deletingLastPathComponent()
         let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
         return names
             .filter { $0.hasPrefix("filters.json.corrupt-") }
@@ -75,10 +77,7 @@ final class FilterStoreExtensionSafetyTests: XCTestCase {
     /// created. Before the fix, every fetch() call from the extension
     /// silently overwrote the corrupt file with `[]`, losing every rule.
     func test_ExtensionFetchLeavesCorruptFileUntouched() throws {
-        guard let url = FilterStoreFile.fileURL else {
-            XCTFail("filter store URL unavailable in test environment")
-            return
-        }
+        let url = rulesURL
         let garbage = Data("not a rule list at all".utf8)
         try garbage.write(to: url)
         let existingSidecars = Set(quarantineFiles())
@@ -105,10 +104,7 @@ final class FilterStoreExtensionSafetyTests: XCTestCase {
     }
 
     func test_AppFetchLeavesUnreadableBytesAndSidecarsUntouched() throws {
-        guard let url = FilterStoreFile.fileURL else {
-            XCTFail("filter store URL unavailable in test environment")
-            return
-        }
+        let url = rulesURL
 
         let garbage = Data("{ \"phrase\": broken json, no closing brace".utf8)
         try garbage.write(to: url)
@@ -127,10 +123,7 @@ final class FilterStoreExtensionSafetyTests: XCTestCase {
     }
 
     func test_AppFetchReportsUnreadableRulesAfterRelaunch() throws {
-        guard let url = FilterStoreFile.fileURL else {
-            XCTFail("filter store URL unavailable in test environment")
-            return
-        }
+        let url = rulesURL
         let original = Data("garbage".utf8)
         try original.write(to: url)
 
@@ -141,7 +134,7 @@ final class FilterStoreExtensionSafetyTests: XCTestCase {
             XCTFail("First launch must report .loadError")
         }
 
-        let second = awaitPublisher(FilterStoreFile().fetch())
+        let second = awaitPublisher(FilterStoreFile(fileURL: rulesURL).fetch())
         if case .failure(.loadError)? = second {
             // Repeated launch cannot silently replace the original bytes.
         } else {

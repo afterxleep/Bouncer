@@ -43,16 +43,19 @@ struct BouncerApp: App {
                                 purchases: PurchaseState(store: appSettings)),
             reducer: appReducer,
             middlewares: [
-                // First, so a rule past the free limit reaches nothing below.
-                ruleLimitMiddleware(),
                 settingsMiddleware(appSettings: appSettings),
-                // After settings, so a new answer is persisted before it is read.
+                // After settings, so a new answer is persisted before it is read;
+                // before the limit, so a blocked write is reported as a paywall.
                 analyticsMiddleware(tracker: analytics, launch: launch, now: Date.init),
+                // Ahead of everything that saves, so a rule past the free limit
+                // reaches none of it.
+                ruleLimitMiddleware(),
                 purchaseMiddleware(
-                    provider: StoreKitEntitlementProvider(productID: PurchaseConfiguration.monthlyProductID,
+                    provider: StoreKitEntitlementProvider(productIDs: PurchaseConfiguration.subscriptionProductIDs,
                                                           notificationCenter: .default),
-                    appSettings: appSettings),
-                filterMiddleware(filterStore: FilterStoreFile(),
+                    appSettings: appSettings,
+                    quotaStore: RuleQuotaStore.shared),
+                filterMiddleware(filterStore: FilterStoreFile(fileURL: FilterStoreFile.sharedFileURL),
                                  analyticsService: DefaultAnalyticsService()),
                 reviewMiddleware(reviewService: ReviewServiceStoreKit(appSettings: appSettings)),
             ]

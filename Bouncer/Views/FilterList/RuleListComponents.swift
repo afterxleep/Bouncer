@@ -23,6 +23,8 @@ struct RuleRow: View {
     var showsChevron: Bool = true
     /// Shared chart scale for the lane this row is in.
     var peak: Int = 1
+    /// The plan doesn't cover this rule, so the filter skips it for now.
+    var isPaused: Bool = false
 
     private var category: Category { filter.category }
 
@@ -42,10 +44,20 @@ struct RuleRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(filter.displayPhrase)
                     .font(filter.useRegex ? .body.monospaced() : .body)
-                    .foregroundStyle(Stage.label)
+                    .foregroundStyle(isPaused ? Stage.secondary : Stage.label)
                     .lineLimit(1)
                     .truncationMode(.tail)
 
+                // Paused goes on its own line so it can't squeeze the rule's
+                // name, whatever the text size.
+                if isPaused {
+                    HStack(spacing: 4) {
+                        Image(systemName: "pause.circle.fill")
+                        Text("RULE_PAUSED")
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Stage.secondary)
+                }
                 // Long pairs ("Other Transactions • Message text") drop the
                 // match details rather than truncating.
                 ViewThatFits(in: .horizontal) {
@@ -56,7 +68,7 @@ struct RuleRow: View {
 
             Spacer(minLength: Metrics.s)
 
-            if let activity {
+            if !isPaused, let activity {
                 CatchReadout(activity: activity, tint: category.tint, peak: peak)
             }
 

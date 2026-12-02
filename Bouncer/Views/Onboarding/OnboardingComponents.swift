@@ -8,15 +8,11 @@ import SwiftUI
 enum OnboardingStyle {
     /// The app's blue, sampled from the welcome mark (#51627D).
     static let accent = Color(red: 0.318, green: 0.384, blue: 0.490)
-    /// The navigation-bar blue (#3C4451) — the app's header.
-    static let accentDeep = Color(red: 0.235, green: 0.267, blue: 0.318)
     /// The launch-screen blue (#1A2229) — the app's splash background.
     static let splash = Color(red: 0.104, green: 0.131, blue: 0.175)
-    /// A lifted tint of the brand blue, for icons on the field.
-    static let accentLight = Color(red: 0.66, green: 0.72, blue: 0.82)
 
     /// The plain system background Apple's own welcome screens stand on.
-    static let backgroundTop = Color(.systemBackground)
+    static let background = Color(.systemBackground)
 
     // Onboarding stands on the same stage as the app, so its type follows the
     // system appearance too.
@@ -35,7 +31,7 @@ enum OnboardingStyle {
 
 struct OnboardingBackdrop: View {
     var body: some View {
-        OnboardingStyle.backgroundTop.ignoresSafeArea()
+        OnboardingStyle.background.ignoresSafeArea()
     }
 }
 

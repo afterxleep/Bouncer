@@ -13,7 +13,10 @@ import Combine
 
 final class FilterStoreRobustnessTests: XCTestCase {
 
-    var filterStore = FilterStoreFile()
+    /// Never the shared file: on a device that is the customer's real rules.
+    let rulesURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent("BouncerTests-\(UUID().uuidString).json")
+    lazy var filterStore = FilterStoreFile(fileURL: rulesURL)
     var cancellables = [AnyCancellable]()
 
     override func setUp() {
@@ -27,6 +30,7 @@ final class FilterStoreRobustnessTests: XCTestCase {
     }
 
     override func tearDown() {
+        try? FileManager.default.removeItem(at: rulesURL)
         _ = filterStore.reset()
         cancellables.removeAll()
         super.tearDown()
@@ -71,11 +75,11 @@ final class FilterStoreRobustnessTests: XCTestCase {
             let result = awaitPublisher(filterStore.add(filter: filter))
             XCTAssertNotNil(result, "add #\(index) never resolved")
             XCTAssertNoThrow(try {
-                _ = try Data(contentsOf: FilterStoreFile.fileURL!)
+                _ = try Data(contentsOf: rulesURL)
             }(), "filters.json was truncated after add #\(index)")
 
             // The file must always be valid JSON decodable as [Filter].
-            let data = try Data(contentsOf: FilterStoreFile.fileURL!)
+            let data = try Data(contentsOf: rulesURL)
             XCTAssertNoThrow(try JSONDecoder().decode([Filter].self, from: data),
                              "filters.json was not valid JSON after add #\(index)")
         }
@@ -84,7 +88,7 @@ final class FilterStoreRobustnessTests: XCTestCase {
     /// Finding #1: a corrupt store file must surface a fetch failure to the
     /// caller — not hang forever without emitting or completing.
     func test_FetchResolvesExactlyOnceOnCorruptFile() throws {
-        try Data("not json at all".utf8).write(to: FilterStoreFile.fileURL!)
+        try Data("not json at all".utf8).write(to: rulesURL)
 
         let result = awaitPublisher(filterStore.fetch(), timeout: 2)
         XCTAssertNotNil(result, "fetch() never resolved on a corrupt file")
@@ -102,7 +106,7 @@ final class FilterStoreRobustnessTests: XCTestCase {
     /// Finding #1: add/update/remove must resolve on a corrupt file — the
     /// inner fetch can fail, the outer publisher must still terminate.
     func test_AddUpdateRemoveResolveOnCorruptFile() throws {
-        try Data("not json".utf8).write(to: FilterStoreFile.fileURL!)
+        try Data("not json".utf8).write(to: rulesURL)
 
         let filter = Filter(id: UUID(), phrase: "x", type: .any, action: .junk)
 
@@ -138,14 +142,14 @@ final class FilterStoreRobustnessTests: XCTestCase {
             FilterV1(id: UUID(), phrase: "your code", type: .message, action: .transaction),
         ]
         let legacyData = try JSONEncoder().encode(legacy)
-        try legacyData.write(to: FilterStoreFile.fileURL!)
+        try legacyData.write(to: rulesURL)
 
         let migrator = FilterStoreFileMigrator(store: filterStore)
         let result = awaitPublisher(migrator.migrateV1(), timeout: 2)
         XCTAssertNotNil(result, "migrateV1() never resolved")
 
         // After migration, the file must be a complete [Filter] matching legacy count.
-        let onDisk = try Data(contentsOf: FilterStoreFile.fileURL!)
+        let onDisk = try Data(contentsOf: rulesURL)
         let decoded = try JSONDecoder().decode([Filter].self, from: onDisk)
         XCTAssertEqual(decoded.count, legacy.count,
                        "Migrated file does not contain all migrated filters")
@@ -265,7 +269,7 @@ final class FilterStoreRobustnessTests: XCTestCase {
                    caseSensitive: false),
         ]
         let data = try JSONEncoder().encode(shipped)
-        try data.write(to: FilterStoreFile.fileURL!)
+        try data.write(to: rulesURL)
 
         let result = awaitPublisher(filterStore.fetch())
         let loaded = try XCTUnwrap(result?.get())

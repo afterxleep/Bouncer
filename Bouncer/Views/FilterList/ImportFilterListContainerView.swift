@@ -15,6 +15,12 @@ struct ImportFilterListContainerView: View {
             filters: store.state.filters.importedFilters,
             allowance: store.state.ruleAllowance,
             onAdd: { filters in
+                // The plan can change while the review is open; stay here and
+                // offer the subscription rather than closing on a no-op.
+                guard store.state.ruleAllowance.canAdd(filters.count) else {
+                    store.dispatch(.purchases(action: .showPaywall(.importLimit)))
+                    return
+                }
                 addFilters(filters: filters)
                 doneImporting()
             },
@@ -35,8 +41,16 @@ struct ImportFilterListContainerView_Previews: PreviewProvider {
 
 extension ImportFilterListContainerView {
     
+    /// Imported rules are new to this phone, so they count as written now
+    /// unless the file says otherwise.
     func addFilters(filters: [Filter]) {
-        store.dispatch(.filter(action: .addMany(filters: filters)))
+        let now = Date()
+        let dated = filters.map { filter -> Filter in
+            var filter = filter
+            filter.createdAt = filter.createdAt ?? now
+            return filter
+        }
+        store.dispatch(.filter(action: .addMany(filters: dated)))
     }
     
     func doneImporting() {

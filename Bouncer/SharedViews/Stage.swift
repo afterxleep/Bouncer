@@ -23,12 +23,6 @@ enum Stage {
         })
     }
 
-    /// The canvas behind lists and forms.
-    static let top = Color(.systemGroupedBackground)
-    static let bottom = Color(.systemGroupedBackground)
-
-    /// Rows and cards standing on the canvas.
-    static let card = Color(.secondarySystemGroupedBackground)
     static let cardStroke = Color(.separator)
     static let well = Color(.tertiarySystemFill)
 

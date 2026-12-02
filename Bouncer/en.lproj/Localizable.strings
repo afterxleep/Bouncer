@@ -185,8 +185,8 @@
 /* Help */
 "HELP_INTRO" = "Bouncer only filters messages once iOS has been told to use it. If nothing is being filtered, these steps are almost always why.";
 "HELP_SETUP_SECTION" = "Turn on filtering";
-"HELP_SETUP_FOOTER" = "iOS doesn’t let an app switch on its own message filter, so this has to be done once in Settings.";
-"HELP_OPEN_SETTINGS" = "Take me to Settings";
+"HELP_SETUP_FOOTER" = "iOS doesn’t let an app switch on its own message filter, so this has to be done once in the Settings app.";
+"HELP_OPEN_SETTINGS" = "Open the Settings app";
 "HELP_SHOW_WALKTHROUGH" = "Show me each step";
 "HELP_SUPPORT_SECTION" = "Support";
 "HELP_SUPPORT_FOOTER" = "Questions, bugs and feature requests all reach the developer directly.";
@@ -209,7 +209,7 @@
 "PRIVACY_USAGE_BODY" = "Share anonymous usage — which features you use, how many rules you have, and the rules you create — so we know what to build next. Never your messages.";
 "PRIVACY_ACCEPT" = "Share anonymous usage";
 "PRIVACY_DECLINE" = "Don’t share";
-"PRIVACY_CHANGE_ANYTIME" = "You can change this any time in Settings.";
+"PRIVACY_CHANGE_ANYTIME" = "You can change this any time in Bouncer’s settings.";
 "HELP_PRIVACY_SECTION" = "Privacy";
 "HELP_ANALYTICS_TOGGLE" = "Share anonymous usage";
 "HELP_ANALYTICS_FOOTER" = "Counts which features you use and how many rules you have, and sends the rules you create. No tracking across other apps, and never your messages.";
@@ -225,6 +225,8 @@
 "PLAN_SECTION" = "Plan";
 "PLAN_CURRENT" = "Current Plan";
 "PLAN_NAME_FREE" = "Free";
+"PLAN_CHECKING" = "Checking…";
+"PLAN_CHECKING_FOOTER" = "Bouncer is confirming your purchases with the App Store. Until it has, nothing is limited.";
 "PLAN_NAME_UNLIMITED" = "Bouncer Unlimited";
 "PLAN_UPGRADE" = "Get Bouncer Unlimited";
 "PLAN_MANAGE" = "Manage Subscription";
@@ -232,16 +234,19 @@
 "PLAN_USAGE %lld %lld" = "%1$lld of %2$lld free rules used";
 "PLAN_USAGE_OVER %lld %lld" = "%1$lld rules. The free plan holds %2$lld.";
 "PLAN_METER_FOOTER %lld" = "The free plan holds %lld rules. Bouncer Unlimited removes the limit.";
-"PLAN_FREE_FOOTER %lld" = "The free plan holds %lld rules. Rules you already have always keep working.";
+"PLAN_PAUSED_FOOTER %lld" = "Only your %lld oldest rules are filtering messages. The rest are paused until you subscribe.";
+"RULE_PAUSED" = "Paused";
+"PLAN_FREE_FOOTER %lld" = "The free plan filters with up to %lld rules. Any others are kept, paused, until you subscribe.";
 "PLAN_SUBSCRIBER_FOOTER" = "You have unlimited rules. Thank you for subscribing.";
 "PLAN_LIFETIME_FOOTER" = "Unlimited rules are included with your original purchase of Bouncer, forever. Thank you.";
+"PLAN_LIFETIME_SUBSCRIBED_FOOTER" = "Unlimited rules are included with your original purchase of Bouncer, so you don’t need your Bouncer Unlimited subscription. You can cancel it in Manage Subscription.";
 "RESTORE_RESTORED" = "Your purchase was restored. You have unlimited rules.";
 "RESTORE_NOTHING" = "No purchase was found for this Apple Account.";
 "RESTORE_FAILED" = "Bouncer couldn’t reach the App Store. Check your connection and try again.";
 
 /* Paywall */
-"PAYWALL_REASON_RULE_LIMIT %lld" = "You’ve used all %lld rules on the free plan. Subscribe to add as many as you need.";
-"PAYWALL_REASON_IMPORT_LIMIT %lld" = "This list is bigger than the %lld rules on the free plan. Subscribe to import all of it.";
+"PAYWALL_REASON_RULE_LIMIT %lld" = "You’ve reached the free plan’s limit of %lld rules. Subscribe to add as many as you need.";
+"PAYWALL_REASON_IMPORT_LIMIT %lld" = "There isn’t room for all of these rules on the free plan, which holds %lld. Subscribe to import the whole list.";
 "PAYWALL_REASON_DEFAULT %lld" = "The free plan holds %lld rules. Subscribe to add as many as you need.";
 "PAYWALL_BENEFIT_RULES_TITLE" = "Unlimited rules";
 "PAYWALL_BENEFIT_RULES_BODY" = "Block, allow and sort as many words and senders as you like.";

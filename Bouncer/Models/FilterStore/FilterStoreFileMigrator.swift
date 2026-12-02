@@ -28,7 +28,7 @@ struct FilterStoreFileMigrator {
     /// an interruption before the write leaves the original bytes intact.
     func migrateV1() -> AnyPublisher<[Filter], FilterStoreMigrationError> {
         return Future<[Filter], FilterStoreMigrationError> { [store] promise in
-            guard let url = FilterStoreFile.fileURL else {
+            guard let url = store.fileURL else {
                 promise(.failure(.loadError))
                 return
             }

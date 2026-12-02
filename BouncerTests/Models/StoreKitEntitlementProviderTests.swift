@@ -11,9 +11,12 @@ import UIKit
 @testable import Bouncer
 
 /// Runs the real StoreKit provider against the local StoreKit configuration.
+@MainActor
 final class StoreKitEntitlementProviderTests: XCTestCase {
 
+
     private let productID = PurchaseConfiguration.monthlyProductID
+    private let yearlyID = PurchaseConfiguration.yearlyProductID
     private var session: SKTestSession!
     private var provider: StoreKitEntitlementProvider!
     private var notifications: NotificationCenter!
@@ -30,7 +33,7 @@ final class StoreKitEntitlementProviderTests: XCTestCase {
     }
 
     private func makeProvider() -> StoreKitEntitlementProvider {
-        StoreKitEntitlementProvider(productID: productID, notificationCenter: notifications)
+        StoreKitEntitlementProvider(productIDs: PurchaseConfiguration.subscriptionProductIDs, notificationCenter: notifications)
     }
 
     override func tearDown() {
@@ -45,8 +48,8 @@ final class StoreKitEntitlementProviderTests: XCTestCase {
     private func expectEntitlement(_ expected: Entitlement) async {
         let reached = expectation(description: "entitlement becomes \(expected)")
         reached.assertForOverFulfill = false
-        provider.entitlements()
-            .sink { if $0 == expected { reached.fulfill() } }
+        provider.records()
+            .sink { if $0.entitlement == expected { reached.fulfill() } }
             .store(in: &cancellables)
         await fulfillment(of: [reached], timeout: 15)
     }
@@ -56,12 +59,30 @@ final class StoreKitEntitlementProviderTests: XCTestCase {
         return try XCTUnwrap(products.first)
     }
 
-    func testTheConfiguredProductIsAMonthlySubscriptionAtNinetyNineCents() async throws {
+    func testTheMonthlyPlanIsAMonthlySubscriptionAtTwoNinetyNine() async throws {
         let product = try await monthlyProduct()
         XCTAssertEqual(product.type, .autoRenewable)
-        XCTAssertEqual(product.price, Decimal(string: "0.99"))
+        XCTAssertEqual(product.price, Decimal(string: "2.99"))
         XCTAssertEqual(product.subscription?.subscriptionPeriod.unit, .month)
         XCTAssertEqual(product.subscription?.subscriptionPeriod.value, 1)
+    }
+
+    func testTheYearlyPlanIsAYearlySubscriptionAtFourteenNinetyNineInTheSameGroup() async throws {
+        let products = try await Product.products(for: [yearlyID])
+        let yearly = try XCTUnwrap(products.first)
+        let monthly = try await monthlyProduct()
+        XCTAssertEqual(yearly.type, .autoRenewable)
+        XCTAssertEqual(yearly.price, Decimal(string: "14.99"))
+        XCTAssertEqual(yearly.subscription?.subscriptionPeriod.unit, .year)
+        XCTAssertEqual(yearly.subscription?.subscriptionGroupID, monthly.subscription?.subscriptionGroupID)
+    }
+
+    func testBuyingTheYearlyPlanUnlocksUnlimitedRules() async throws {
+        await expectEntitlement(.free)
+
+        try await session.buyProduct(identifier: yearlyID)
+
+        await expectEntitlement(.subscriber)
     }
 
     func testWithNoPurchaseTheCustomerIsOnTheFreePlan() async {
@@ -115,10 +136,26 @@ final class StoreKitEntitlementProviderTests: XCTestCase {
         await expectEntitlement(.free)
     }
 
+    func testACancelledSubscriptionReportsWhenItEnds() async throws {
+        try await session.buyProduct(identifier: productID)
+        await expectEntitlement(.subscriber)
+        let bought = try XCTUnwrap(session.allTransactions().first)
+
+        try session.disableAutoRenewForTransaction(identifier: bought.identifier)
+        notifications.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+
+        let reported = expectation(description: "end date reported")
+        reported.assertForOverFulfill = false
+        provider.records()
+            .sink { if $0.subscribed, $0.subscriptionEnds != nil { reported.fulfill() } }
+            .store(in: &cancellables)
+        await fulfillment(of: [reported], timeout: 15)
+    }
+
     func testRestoreReportsAnActiveSubscription() async throws {
         try await session.buyProduct(identifier: productID)
         let restored = expectation(description: "restore finishes")
-        var outcome: Entitlement?
+        var outcome: StoreRecord?
 
         provider.restore()
             .sink(receiveCompletion: { _ in restored.fulfill() },
@@ -126,6 +163,14 @@ final class StoreKitEntitlementProviderTests: XCTestCase {
             .store(in: &cancellables)
 
         await fulfillment(of: [restored], timeout: 15)
-        XCTAssertEqual(outcome, .subscriber)
+        XCTAssertEqual(outcome?.subscribed, true)
+    }
+}
+
+private extension StoreRecord {
+    /// The plan this record grants on its own, ignoring anything remembered.
+    var entitlement: Entitlement {
+        if paidForApp == true { return .lifetime }
+        return subscribed ? .subscriber : .free
     }
 }
