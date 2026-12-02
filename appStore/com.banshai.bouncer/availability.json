@@ -1,0 +1,880 @@
+{
+  "availableInNewTerritories" : true,
+  "territories" : {
+    "AFG" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "AGO" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "AIA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ALB" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ARE" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ARG" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ARM" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ATG" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "AUS" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "AUT" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "AZE" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BEL" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BEN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BFA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BGR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BHR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BHS" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BIH" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BLR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BLZ" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BMU" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BOL" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BRA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BRB" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BRN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BTN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "BWA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "CAN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "CHE" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "CHL" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "CHN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "CIV" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "CMR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "COD" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "COG" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "COL" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "CPV" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "CRI" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "CYM" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "CYP" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "CZE" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "DEU" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "DMA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "DNK" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "DOM" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "DZA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ECU" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "EGY" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ESP" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "EST" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "FIN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "FJI" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "FRA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "FSM" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "GAB" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "GBR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "GEO" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "GHA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "GMB" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "GNB" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "GRC" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "GRD" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "GTM" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "GUY" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "HKG" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "HND" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "HRV" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "HUN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "IDN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "IND" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "IRL" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "IRQ" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ISL" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ISR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ITA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "JAM" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "JOR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "JPN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "KAZ" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "KEN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "KGZ" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "KHM" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "KNA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "KOR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "KWT" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "LAO" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "LBN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "LBR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "LBY" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "LCA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "LKA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "LTU" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "LUX" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "LVA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MAC" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MAR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MDA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MDG" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MDV" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MEX" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MKD" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MLI" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MLT" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MMR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MNE" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MNG" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MOZ" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MRT" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MSR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MUS" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MWI" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "MYS" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "NAM" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "NER" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "NGA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "NIC" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "NLD" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "NOR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "NPL" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "NRU" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "NZL" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "OMN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "PAK" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "PAN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "PER" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "PHL" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "PLW" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "PNG" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "POL" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "PRT" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "PRY" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "QAT" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ROU" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "RUS" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "RWA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SAU" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SEN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SGP" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SLB" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SLE" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SLV" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SRB" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "STP" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SUR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SVK" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SVN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SWE" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SWZ" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "SYC" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "TCA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "TCD" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "THA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "TJK" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "TKM" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "TON" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "TTO" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "TUN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "TUR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "TWN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "TZA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "UGA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "UKR" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "URY" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "USA" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "UZB" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "VCT" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "VEN" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "VGB" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "VNM" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "VUT" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "XKS" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "YEM" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ZAF" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ZMB" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    },
+    "ZWE" : {
+      "available" : true,
+      "preOrderEnabled" : false,
+      "releaseDate" : "2019-04-08"
+    }
+  }
+}

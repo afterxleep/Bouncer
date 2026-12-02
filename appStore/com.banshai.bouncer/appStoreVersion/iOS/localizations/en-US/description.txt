@@ -1,0 +1,37 @@
+Stop unwanted SMS and text messages with Bouncer, the powerful spam blocker and text filter that puts you back in control. Block scam texts, political messages, phishing attempts, and junk SMS instantly.
+
+Features:
+
+- Advanced Text Message Filter:
+Block unwanted SMS, stop spam texts, and filter junk messages automatically. Bouncer detects and stops promotional texts, political SMS spam, scam messages, and phishing attempts. Keep your inbox clean from unwanted text notifications.
+
+- Complete Privacy Protection:
+Your text messages never leave your phone. All SMS filtering happens on your device.
+
+- Smart Message Blocking:
+Create custom filters to block specific SMS keywords, stop unwanted texts from specific numbers, and filter out any type of junk messages. Perfect for stopping political texts, blocking scam SMS, and filtering promotional messages.
+
+- Automatic Notification Control
+Stop notifications from spam texts and junk SMS automatically. Only get alerted for messages that matter.
+
+- Easy SMS Management:
+Works seamlessly with your Messages app to block unwanted texts. Turn Bouncer on once in Settings and it starts blocking spam messages right away.
+
+- Advanced Filtering Rules (PCRE):
+Use powerful regular expressions to create custom text filters and stop any type of unwanted SMS.
+
+- 100% transparent and open source:
+Check out the code on GitHub: https://github.com/afterxleep/Bouncer
+
+Free and Bouncer Unlimited:
+Bouncer is free with up to 5 filtering rules. Bouncer Unlimited, an optional auto-renewing subscription billed monthly or yearly, removes the limit. Payment is charged to your Apple Account when you confirm the purchase. The subscription renews automatically unless you cancel it at least 24 hours before the end of the current period, and you can manage or cancel it at any time in your App Store account settings. If you bought Bouncer while it was a paid app, unlimited rules are already included, forever.
+
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://github.com/afterxleep/Bouncer/blob/main/Documentation/PrivacyPolicy.md
+
+Stop spam texts today with Bouncer - your personal SMS spam blocker and text message filter!
+
+
+
+
+

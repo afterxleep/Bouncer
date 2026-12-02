@@ -30,12 +30,15 @@ Feeling adventurous? Join the [beta test group in TestFlight](https://testflight
 The older 1.x version (UIKit-based) is no longer available in the App Store, but you can obtain the source code and build it from [the 1.20 release](https://github.com/afterxleep/Bouncer/releases/tag/v1.2.0).
 
 ## Plans
-Bouncer is free to download and holds 5 rules. **Bouncer Unlimited**, a monthly subscription, removes the limit.
+Bouncer is free to download and holds 5 rules. **Bouncer Unlimited**, a monthly or yearly subscription, removes the limit.
 
 * Anyone who bought Bouncer while it was a paid app has unlimited rules forever. The app recognises the original App Store purchase by itself; there is nothing to restore.
-* Going over the limit never deletes or disables anything. If a subscription ends, every existing rule keeps filtering and can still be edited or deleted; only adding and importing new rules waits until you resubscribe or drop below 5.
+* Unlimited rules follow the Apple Account, so a paid purchase is recognised on a new iPhone too, even one set up from scratch; Restore Purchases asks the App Store again.
+* When a subscription ends, nothing is deleted. The 5 oldest rules keep filtering; the rest are shown as paused and filter again the moment the subscription is renewed. Rules created before this version count as the oldest.
+* The message filter can't ask the App Store itself, so it acts on what the app last saw. Once the app has seen a cancellation, the filter pauses the extra rules on the day the paid period ends, even if the app isn't opened again. A cancellation or billing failure the app hasn't seen yet takes effect the next time Bouncer is opened, and until then every rule keeps working. The reverse also applies: someone who cancels, opens Bouncer, then subscribes again elsewhere sees rules paused on the old end date until they next open Bouncer.
+* Nobody is limited until the App Store has answered once, so a paid customer whose first launch after updating is offline never sees rules paused.
 
-The limit, product identifier and the build number that separates paid downloads from free ones live in `Bouncer/Models/Purchases/PurchaseConfiguration.swift`. `Bouncer/Config/Bouncer.storekit` mirrors the App Store Connect product for local testing.
+The filter extension reads which rules to apply from `RuleQuota` in the shared app group (`Bouncer/Models/Purchases/RuleQuota.swift`); the app rewrites it whenever the App Store reports a change. The limit, product identifier and the build number that separates paid downloads from free ones live in `Bouncer/Models/Purchases/PurchaseConfiguration.swift`. `Bouncer/Config/Bouncer.storekit` mirrors the App Store Connect product for local testing.
 
 ## Tech Stack/Specs
 Bouncer is written entirely in Swift and features:

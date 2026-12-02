@@ -1,0 +1,9 @@
+Thank you for the review!
+
+Bouncer is free and offers Bouncer Unlimited, an optional auto-renewing subscription in two plans submitted with this version: monthly (com.banshai.bouncer.unlimited.monthly, $2.99) and yearly (com.banshai.bouncer.unlimited.yearly, $14.99).
+
+The free plan holds 5 filtering rules. To see the subscription offer, either add a 6th rule with the + button, or open the ••• menu at the top right, then Settings, then Get Bouncer Unlimited. Restore Purchases is on the offer screen and in Settings.
+
+People who bought Bouncer while it was a paid app get unlimited rules automatically, based on the App Store's record of their original download. This can't be shown in the sandbox, where every account appears as a new free user.
+
+Message filtering only starts after Bouncer is enabled under Settings > Apps > Messages > Unknown & Junk > Text Message Filtering. The app walks through this on first launch.

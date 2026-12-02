@@ -1,0 +1,19 @@
+{
+  "ageRatingOverrideV2" : "NONE",
+  "alcoholTobaccoOrDrugUseOrReferences" : "NONE",
+  "contests" : "NONE",
+  "gambling" : false,
+  "gamblingSimulated" : "NONE",
+  "horrorOrFearThemes" : "NONE",
+  "koreaAgeRatingOverride" : "NONE",
+  "lootBox" : false,
+  "matureOrSuggestiveThemes" : "NONE",
+  "medicalOrTreatmentInformation" : "NONE",
+  "profanityOrCrudeHumor" : "NONE",
+  "sexualContentGraphicAndNudity" : "NONE",
+  "sexualContentOrNudity" : "NONE",
+  "unrestrictedWebAccess" : false,
+  "violenceCartoonOrFantasy" : "NONE",
+  "violenceRealistic" : "NONE",
+  "violenceRealisticProlongedGraphicOrSadistic" : "NONE"
+}

@@ -17,7 +17,7 @@ Choose **Sender**, rather than **Anywhere**, so a message body that merely menti
 
 ## Free plan limit
 
-The free plan holds 5 rules. Once it is full, **+** and importing open the Bouncer Unlimited offer instead of saving; existing rules keep working and stay editable. The check is `RuleAllowance` in `Bouncer/Models/Purchases/Entitlement.swift`, enforced for every route by `ruleLimitMiddleware` in `Bouncer/Middlewares/PurchaseMiddleware.swift`.
+The free plan holds 5 rules. Once it is full, **+** and importing open the Bouncer Unlimited offer instead of saving. When a subscription ends, the 5 oldest rules keep filtering and the rest are paused (shown as "Paused", still editable) until it is renewed. The check is `RuleAllowance` in `Bouncer/Models/Purchases/Entitlement.swift`, enforced for every route by `ruleLimitMiddleware` in `Bouncer/Middlewares/PurchaseMiddleware.swift`.
 
 ## iOS message-filter limits
 
